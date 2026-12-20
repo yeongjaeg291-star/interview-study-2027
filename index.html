@@ -8,12 +8,20 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
       background-color: #f8fafc;
       color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    textarea, input, select, button {
+      font-family: inherit;
     }
     .passage-box {
       background-color: #f1f5f9;
@@ -40,7 +48,7 @@
 
   <!-- Top Sticky Header & Teacher Navigation -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <!-- Top Row: Brand & Sync Status -->
       <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
@@ -49,7 +57,7 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">평가원 임용 2차 면접 공유 스터디</h1>
-            <p class="text-xs text-slate-500">2019–2026 기출 48문항 · 교과 · 비교과 · 공통 협업 정리</p>
+            <p class="text-xs font-medium text-slate-600">2019–2026 기출 48문항 · 교과 · 비교과 · 공통 협업 정리</p>
           </div>
         </div>
 
@@ -76,66 +84,156 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-
-    <!-- Page Context Banner & Stats -->
-    <section id="page-banner" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-      <!-- Rendered by JS -->
-    </section>
-
-    <!-- Filter & Batch Assign Bar -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2" id="track-filter-wrap">
-          <!-- Rendered by JS -->
+  <!-- Main Content with Sticky Left Wing (Desktop) -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex items-start gap-6">
+    <!-- Desktop Sticky Left Wing Sidebar -->
+    <aside id="desktop-left-wing" aria-label="빠른 이동 날개" class="hidden xl:block w-56 shrink-0 sticky top-[132px] max-h-[calc(100vh-150px)] overflow-y-auto scrollbar-hide">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+            <i data-lucide="compass" class="w-4 h-4 text-indigo-600"></i>
+            <span>빠른 이동</span>
+          </div>
+          <button type="button" data-scroll-top class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="arrow-up" class="w-3 h-3"></i>
+            <span>맨 위로</span>
+          </button>
         </div>
 
-        <div class="relative w-full sm:w-64">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="search-input" type="text" placeholder="키워드, 제시문 검색..." class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
-          <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <!-- Track Quick Filter -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-600 px-1">분류 바로가기</div>
+          <div id="wing-track-list" class="grid grid-cols-2 gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Year Quick Filter -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-600 px-1">연도 바로가기</div>
+          <div id="wing-year-list" class="grid grid-cols-2 gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Current Questions Quick Jump -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-slate-600">표시 문항 점프</span>
+            <span id="wing-q-count" class="text-[11px] font-bold text-indigo-600"></span>
+          </div>
+          <div id="wing-question-list" class="space-y-1 max-h-52 overflow-y-auto pr-0.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Primary Column -->
+    <main class="flex-1 min-w-0 space-y-5">
+
+      <!-- Page Context Banner & Stats -->
+      <section id="page-banner" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <!-- Rendered by JS -->
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" id="track-filter-wrap">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="text" placeholder="키워드, 제시문 검색..." class="w-full pl-9 pr-8 py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            <button id="btn-clear-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div id="year-pills" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="status-filter" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">전체 문항</option>
+              <option value="answered">작성 완료만</option>
+              <option value="unanswered">미작성만</option>
+              <option value="hasDiscussion">질문/논의사항 있는 문항만</option>
+            </select>
+            <button id="btn-kw-owner-modal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <span>연도별 키워드 담당</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Topic Category Pills (shown in 주제별 tab) -->
+        <div id="topic-pills-wrap" class="hidden pt-2.5 border-t border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">핵심 주제별 모아보기</span>
+            <span id="topic-count-hint" class="text-xs font-medium text-slate-500"></span>
+          </div>
+          <div id="topic-pills" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Questions List -->
+      <section id="questions-container" class="space-y-4">
+        <!-- Rendered by JS -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile / Tablet Floating Left-Edge Wing Button (shown below xl) -->
+  <button id="btn-open-mobile-wing" type="button" aria-label="빠른 이동 열기" class="xl:hidden fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1 px-2 py-3 rounded-r-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg border border-l-0 border-indigo-500 transition">
+    <i data-lucide="compass" class="w-4 h-4"></i>
+    <span class="text-[11px] font-bold leading-tight [writing-mode:vertical-rl]">빠른이동</span>
+  </button>
+
+  <!-- Mobile / Tablet Slide-out Left Wing Drawer -->
+  <div id="mobile-wing-backdrop" class="xl:hidden fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs">
+    <div id="mobile-wing-panel" class="w-72 max-w-[82vw] h-full bg-white shadow-2xl border-r border-slate-200 p-4 flex flex-col gap-4 overflow-y-auto">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+          <i data-lucide="compass" class="w-4 h-4 text-indigo-600"></i>
+          <span>빠른 이동</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-scroll-top class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            <span>맨 위로</span>
+          </button>
+          <button type="button" id="btn-close-mobile-wing" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-        <div id="year-pills" class="flex flex-wrap items-center gap-1.5">
-          <!-- Rendered by JS -->
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="status-filter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">전체 문항</option>
-            <option value="answered">작성 완료만</option>
-            <option value="unanswered">미작성만</option>
-            <option value="hasDiscussion">질문/논의사항 있는 문항만</option>
-          </select>
-          <button id="btn-kw-owner-modal" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 transition">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-            <span>연도별 키워드 담당</span>
-          </button>
-
-        </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-600">분류 바로가기</div>
+        <div id="mobile-wing-track-list" class="grid grid-cols-2 gap-1.5"></div>
       </div>
 
-      <!-- Topic Category Pills (shown in 주제별 tab) -->
-      <div id="topic-pills-wrap" class="hidden pt-2.5 border-t border-slate-100 space-y-1.5">
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold text-slate-600">연도 바로가기</div>
+        <div id="mobile-wing-year-list" class="grid grid-cols-3 gap-1.5"></div>
+      </div>
+
+      <div class="space-y-1.5 pt-2 border-t border-slate-100 flex-1">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">핵심 주제별 모아보기</span>
-          <span id="topic-count-hint" class="text-[11px] text-slate-400"></span>
+          <span class="text-xs font-bold text-slate-600">표시 문항 점프</span>
+          <span id="mobile-wing-q-count" class="text-xs font-bold text-indigo-600"></span>
         </div>
-        <div id="topic-pills" class="flex flex-wrap items-center gap-1.5">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="mobile-wing-question-list" class="space-y-1"></div>
       </div>
-    </section>
-
-    <!-- Questions List -->
-    <section id="questions-container" class="space-y-4">
-      <!-- Rendered by JS -->
-    </section>
-  </main>
+    </div>
+  </div>
 
   <!-- Year Keyword Owners Modal -->
   <div id="modal-kw-owners" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
@@ -1736,10 +1834,10 @@
             <div class="space-y-1">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-600 text-white">핵심 주제별 모아보기</span>
-                <span class="text-xs text-slate-500">답지 핵심 주제 기준 자동 분류 (2019–2026)</span>
+                <span class="text-xs font-medium text-slate-600">답지 핵심 주제 기준 자동 분류 (2019–2026)</span>
               </div>
               <h2 class="text-lg font-bold text-slate-900">${activeCat ? activeCat.label : '전체 핵심 주제별 문항'}</h2>
-              <p class="text-sm text-slate-600">같은 주제의 기출 문항과 스터디원들이 정리한 답변·질문사항을 한눈에 모아보고 나만의 만능 답변을 만들어 보세요.</p>
+              <p class="text-sm font-medium text-slate-700">같은 주제의 기출 문항과 스터디원들이 정리한 답변·질문사항을 한눈에 모아보고 나만의 만능 답변을 만들어 보세요.</p>
             </div>
             <div class="shrink-0 bg-violet-50 border border-violet-200 rounded-xl px-4 py-3 min-w-[160px] text-center">
               <div class="text-xs font-semibold text-violet-700 mb-0.5">현재 표시 문항</div>
@@ -1757,10 +1855,10 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-white">공유 종합 페이지</span>
-                <span class="text-xs text-slate-500">교과 ${gyogwaCount} · 비교과 ${bigyogwaCount} · 공통 ${commonCount} (총 ${total}문항)</span>
+                <span class="text-xs font-medium text-slate-600">교과 ${gyogwaCount} · 비교과 ${bigyogwaCount} · 공통 ${commonCount} (총 ${total}문항)</span>
               </div>
               <h2 class="text-lg font-bold text-slate-900">교과·비교과 구분 없이 함께 정리하는 임용 2차 면접</h2>
-              <p class="text-sm text-slate-600">중복 출제된 구상형 3·즉답형 1은 <strong>공통</strong>으로 통합되었습니다. 누구나 원하는 문항에 자유롭게 답변을 작성하고 <strong>저장</strong>하면 실시간 공유됩니다.</p>
+              <p class="text-sm font-medium text-slate-700">중복 출제된 구상형 3·즉답형 1은 <strong>공통</strong>으로 통합되었습니다. 누구나 원하는 문항에 자유롭게 답변을 작성하고 <strong>저장</strong>하면 실시간 공유됩니다.</p>
             </div>
             <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 min-w-[170px]">
               <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
@@ -1787,7 +1885,7 @@
                 <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">전체 ${total}문항 자유 작성</span>
               </div>
               <h2 class="text-lg font-bold text-slate-900">${teacher.name}의 면접 기출 정리함</h2>
-              <p class="text-sm text-slate-600">교과·비교과·공통 구분 없이 모든 기출 문항에 바로 답변을 작성할 수 있습니다. 저장한 내용은 종합·주제별 페이지와 자동 연계됩니다.</p>
+              <p class="text-sm font-medium text-slate-700">교과·비교과·공통 구분 없이 모든 기출 문항에 바로 답변을 작성할 수 있습니다. 저장한 내용은 종합·주제별 페이지와 자동 연계됩니다.</p>
             </div>
             <div class="shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 min-w-[170px]">
               <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
@@ -1838,6 +1936,7 @@
           renderFilters();
           renderBanner();
           renderQuestions();
+          renderQuickWing();
         });
       });
 
@@ -1860,6 +1959,7 @@
           renderFilters();
           renderBanner();
           renderQuestions();
+          renderQuickWing();
         });
       });
 
@@ -1942,6 +2042,17 @@
       `;
     }
 
+    function autoResizeTextarea(ta) {
+      if (!ta) return;
+      ta.style.height = 'auto';
+      const minH = Number(ta.dataset.minHeight || 76);
+      ta.style.height = Math.max(ta.scrollHeight + 4, minH) + 'px';
+    }
+
+    function resizeAllVisibleTextareas() {
+      document.querySelectorAll('textarea[data-draft-qid]').forEach(autoResizeTextarea);
+    }
+
     function renderQuestions() {
       const container = document.getElementById('questions-container');
       const items = getFilteredQuestions();
@@ -1953,7 +2064,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
             <i data-lucide="file-search" class="w-8 h-8 text-slate-300 mx-auto"></i>
             <p class="text-sm font-semibold text-slate-700">조건에 맞는 문항이 없습니다.</p>
-            <p class="text-xs text-slate-500">분류·연도 필터나 검색어를 초기화해 보세요.</p>
+            <p class="text-xs font-medium text-slate-600">분류·연도 필터나 검색어를 초기화해 보세요.</p>
           </div>
         `;
         if (window.lucide) lucide.createIcons();
@@ -2030,15 +2141,15 @@
 
             <!-- Question Body -->
             <div class="p-5 space-y-4">
-              <p class="text-[15px] sm:text-base font-semibold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</p>
+              <p class="text-[16px] sm:text-[17px] font-bold text-slate-950 leading-relaxed">${escapeHtml(q.prompt)}</p>
 
               ${q.passage ? `
-                <div class="${passageClass} rounded-xl p-4 text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(q.passage)}</div>
+                <div class="${passageClass} rounded-xl p-4 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(q.passage)}</div>
               ` : ''}
 
               ${q.subQuestions && q.subQuestions.length > 0 ? `
                 <div class="space-y-1.5 pl-1">
-                  ${q.subQuestions.map(sq => `<p class="text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(sq)}</p>`).join('')}
+                  ${q.subQuestions.map(sq => `<p class="text-[15px] font-semibold text-slate-900 leading-relaxed">${escapeHtml(sq)}</p>`).join('')}
                 </div>
               ` : ''}
 
@@ -2054,13 +2165,13 @@
                   ${sample.script ? `
                     <div class="space-y-1.5">
                       <p class="text-xs font-bold text-violet-800">구술 예시답안</p>
-                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(sample.script)}</div>
+                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(sample.script)}</div>
                     </div>
                   ` : ''}
                   ${sample.summary ? `
                     <div class="space-y-1.5">
                       <p class="text-xs font-bold text-violet-800">한눈에 보기 (평가항목 요약)</p>
-                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(sample.summary)}</div>
+                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-xs sm:text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(sample.summary)}</div>
                     </div>
                   ` : ''}
                 </div>
@@ -2106,14 +2217,14 @@
                 <div class="space-y-3" data-draft-form="${q.id}" data-writer="${activeWriter}">
                   <!-- 1. 자신이 생각하는 답변 -->
                   <div>
-                    <label for="ans-main-${q.id}" class="block text-xs font-semibold text-slate-700 mb-1">1. 내가 생각하는 답변</label>
+                    <label for="ans-main-${q.id}" class="block text-[13px] font-bold text-slate-800 mb-1">1. 내가 생각하는 답변</label>
                     <textarea
                       id="ans-main-${q.id}"
                       data-draft-qid="${q.id}"
                       data-draft-writer="${activeWriter}"
                       rows="4"
                       placeholder="${activeWriter}이 생각하는 면접 답변을 자유롭게 작성해 보세요..."
-                      class="w-full p-3 text-sm text-slate-800 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white leading-relaxed transition"
+                      class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                     >${escapeHtml(displayEntry.myAnswer || '')}</textarea>
                   </div>
 
@@ -2121,7 +2232,7 @@
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="space-y-2">
                       <div class="flex flex-wrap items-center justify-between gap-1">
-                        <label for="ans-kw-${q.id}" class="block text-xs font-semibold text-violet-700">2. 예시답안 중요 키워드</label>
+                        <label for="ans-kw-${q.id}" class="block text-[13px] font-bold text-violet-800">2. 예시답안 중요 키워드</label>
                         ${yearKwOwner ? (
                           yearKwOwner === activeWriter
                             ? `<span class="text-[11px] font-semibold text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded">내가 담당한 연도</span>`
@@ -2151,37 +2262,37 @@
                         data-draft-writer="${activeWriter}"
                         rows="3"
                         placeholder="${yearKwOwner && yearKwOwner !== activeWriter ? `${q.year}년 키워드 담당(${yearKwOwner}) 정리를 참고하거나, 추가 메모가 필요할 때만 적어보세요...` : '예시답안에서 꼭 챙겨야 할 핵심 키워드를 정리해 보세요...'}"
-                        class="w-full p-3 text-sm text-slate-800 bg-violet-50/40 border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white leading-relaxed transition"
+                        class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-violet-50/40 border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                       >${escapeHtml(displayEntry.keywords || '')}</textarea>
                     </div>
                     <div>
-                      <label for="ans-idea-${q.id}" class="block text-xs font-semibold text-emerald-700 mb-1">3. 추가 아이디어 / 나만의 포인트</label>
+                      <label for="ans-idea-${q.id}" class="block text-[13px] font-bold text-emerald-800 mb-1">3. 추가 아이디어 / 나만의 포인트</label>
                       <textarea
                         id="ans-idea-${q.id}"
                         data-draft-qid="${q.id}"
                         data-draft-writer="${activeWriter}"
                         rows="3"
                         placeholder="답이 될 수 있는 다른 관점, 시책 키워드, 추가 아이디어를 적어보세요..."
-                        class="w-full p-3 text-sm text-slate-800 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white leading-relaxed transition"
+                        class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                       >${escapeHtml(displayEntry.ideas || '')}</textarea>
                     </div>
                   </div>
 
                   <!-- 4. 질문 / 논의사항 -->
                   <div>
-                    <label for="ans-disc-${q.id}" class="block text-xs font-semibold text-amber-700 mb-1">4. 질문 / 논의사항</label>
+                    <label for="ans-disc-${q.id}" class="block text-[13px] font-bold text-amber-800 mb-1">4. 질문 / 논의사항</label>
                     <textarea
                       id="ans-disc-${q.id}"
                       data-draft-qid="${q.id}"
                       data-draft-writer="${activeWriter}"
                       rows="2"
                       placeholder="스터디에서 피드백 받고 싶은 부분이나 다 같이 논의해 보고 싶은 내용을 적어보세요..."
-                      class="w-full p-3 text-sm text-slate-800 bg-amber-50/40 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white leading-relaxed transition"
+                      class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-amber-50/40 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                     >${escapeHtml(displayEntry.discussion || '')}</textarea>
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
                       ${contributors.length > 0 ? `
                         <span>작성됨:</span>
                         ${contributors.map(c => `
@@ -2207,7 +2318,9 @@
 
       // Attach draft auto-backup listeners to all textareas
       container.querySelectorAll('textarea[data-draft-qid]').forEach(ta => {
+        autoResizeTextarea(ta);
         ta.addEventListener('input', () => {
+          autoResizeTextarea(ta);
           const qid = ta.dataset.draftQid;
           const writer = ta.dataset.draftWriter;
           const mainEl = document.getElementById(`ans-main-${qid}`);
@@ -2290,6 +2403,147 @@
       });
 
       if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(resizeAllVisibleTextareas);
+    }
+
+    function scrollToQuestionsTop() {
+      const target = document.getElementById('questions-container');
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - 145;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+
+    function openMobileWing() {
+      const el = document.getElementById('mobile-wing-backdrop');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeMobileWing() {
+      const el = document.getElementById('mobile-wing-backdrop');
+      if (el) el.classList.add('hidden');
+    }
+
+    function renderQuickWing() {
+      const trackOptions = [
+        { id: '전체', label: '전체', count: QUESTIONS.length },
+        { id: '교과', label: '교과', count: QUESTIONS.filter(q => q.track === '교과').length },
+        { id: '비교과', label: '비교과', count: QUESTIONS.filter(q => q.track === '비교과').length },
+        { id: '공통', label: '공통', count: QUESTIONS.filter(q => q.track === '공통').length }
+      ];
+
+      const buildTrackBtns = () => trackOptions.map(opt => {
+        const active = state.trackFilter === opt.id;
+        let activeCls = 'bg-slate-900 text-white border-slate-900';
+        if (opt.id === '교과') activeCls = 'bg-indigo-600 text-white border-indigo-600';
+        else if (opt.id === '비교과') activeCls = 'bg-emerald-600 text-white border-emerald-600';
+        else if (opt.id === '공통') activeCls = 'bg-violet-600 text-white border-violet-600';
+        return `
+          <button type="button" data-wing-track="${opt.id}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+            active ? activeCls + ' shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${opt.label}</span>
+            <span class="text-[11px] ${active ? 'text-white/90' : 'text-slate-500'}">${opt.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      const yearOptions = ['전체', ...YEARS];
+      const buildYearBtns = () => yearOptions.map(yr => {
+        const active = String(state.yearFilter) === String(yr);
+        const owner = yr === '전체' ? '' : getYearKeywordOwner(yr);
+        return `
+          <button type="button" data-wing-year="${yr}" class="flex flex-col items-center justify-center px-2 py-1.5 rounded-lg text-xs font-bold border transition ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${yr === '전체' ? '전체' : yr}</span>
+            ${owner ? `<span class="text-[10px] font-semibold ${active ? 'text-violet-200' : 'text-violet-600'}">${owner}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = getFilteredQuestions();
+      const buildQuestionJumpList = () => {
+        if (filtered.length === 0) {
+          return '<div class="text-xs font-medium text-slate-500 px-1 py-2">표시할 문항 없음</div>';
+        }
+        return filtered.map(q => {
+          let dotCls = 'bg-indigo-500';
+          if (q.track === '비교과') dotCls = 'bg-emerald-500';
+          else if (q.track === '공통') dotCls = 'bg-violet-500';
+          const hasAns = hasAnyAnswerForQuestion(q.id);
+          return `
+            <button type="button" data-jump-qid="${q.id}" class="w-full text-left flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition">
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotCls}"></span>
+                <span class="truncate">${String(q.year).slice(2)} ${q.track} ${q.type}</span>
+              </span>
+              ${hasAns ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="작성됨"></span>' : ''}
+            </button>
+          `;
+        }).join('');
+      };
+
+      const trackHtml = buildTrackBtns();
+      const yearHtml = buildYearBtns();
+      const qHtml = buildQuestionJumpList();
+
+      ['wing-track-list', 'mobile-wing-track-list'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = trackHtml;
+      });
+      ['wing-year-list', 'mobile-wing-year-list'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = yearHtml;
+      });
+      ['wing-question-list', 'mobile-wing-question-list'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = qHtml;
+      });
+      ['wing-q-count', 'mobile-wing-q-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${filtered.length}문항`;
+      });
+
+      document.querySelectorAll('button[data-wing-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.trackFilter = btn.dataset.wingTrack;
+          renderFilters();
+          renderBanner();
+          renderQuestions();
+          renderQuickWing();
+          closeMobileWing();
+          scrollToQuestionsTop();
+        });
+      });
+
+      document.querySelectorAll('button[data-wing-year]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.yearFilter = btn.dataset.wingYear;
+          renderFilters();
+          renderBanner();
+          renderQuestions();
+          renderQuickWing();
+          closeMobileWing();
+          scrollToQuestionsTop();
+        });
+      });
+
+      document.querySelectorAll('button[data-jump-qid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.jumpQid;
+          const card = document.querySelector(`article[data-question-id="${qid}"]`);
+          closeMobileWing();
+          if (card) {
+            const y = card.getBoundingClientRect().top + window.scrollY - 140;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            card.classList.add('ring-2', 'ring-indigo-400');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-indigo-400'), 1400);
+          }
+        });
+      });
     }
 
     function renderAll() {
@@ -2297,6 +2551,7 @@
       renderBanner();
       renderFilters();
       renderQuestions();
+      renderQuickWing();
       updateDraftHeaderBadge();
       if (window.lucide) lucide.createIcons();
     }
@@ -2337,6 +2592,17 @@
     function initEvents() {
       document.getElementById('btn-refresh-sheet').addEventListener('click', () => fetchFromSheet(false));
       document.getElementById('btn-kw-owner-modal').addEventListener('click', openKwOwnerModal);
+      document.getElementById('btn-open-mobile-wing').addEventListener('click', openMobileWing);
+      document.getElementById('btn-close-mobile-wing').addEventListener('click', closeMobileWing);
+      document.getElementById('mobile-wing-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'mobile-wing-backdrop') closeMobileWing();
+      });
+      document.querySelectorAll('button[data-scroll-top]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeMobileWing();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
       document.getElementById('btn-close-kw-modal').addEventListener('click', closeKwOwnerModal);
       document.getElementById('btn-cancel-kw-modal').addEventListener('click', closeKwOwnerModal);
       document.getElementById('btn-save-kw-owners').addEventListener('click', () => {
@@ -2354,6 +2620,7 @@
         state.searchQuery = searchInput.value;
         clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
         renderQuestions();
+        renderQuickWing();
       });
       clearSearchBtn.addEventListener('click', () => {
         searchInput.value = '';
@@ -2365,6 +2632,7 @@
       document.getElementById('status-filter').addEventListener('change', (e) => {
         state.statusFilter = e.target.value;
         renderQuestions();
+        renderQuickWing();
       });
 
       window.addEventListener('beforeunload', (e) => {
@@ -2384,6 +2652,14 @@
       updateSyncHeaderUI();
       updateDraftHeaderBadge();
       renderAll();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(resizeAllVisibleTextareas);
+      }
+      window.addEventListener('resize', () => {
+        clearTimeout(window.__resizeTaTimer);
+        window.__resizeTaTimer = setTimeout(resizeAllVisibleTextareas, 120);
+      });
 
       if (syncState.enabled) {
         fetchFromSheet(true);
