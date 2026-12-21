@@ -2568,14 +2568,19 @@
       '디지털', '안전', '상담', '생활', '지역', '미래', '혁신', '소통', '협력', '성장', '배움', '과정',
       '문화', '인권', '시간', '과제', '포함', '쇼케이스', '번외 참고', '공통 방향', '상생 흐름',
       '평가원 진행 방식', '4대 핵심 과제', '학생·학부모 상담', '물길', '숲길', '여권', '旅券', '창체',
-      '교원', '학부모', '문제', '방안', '지침', '고시', '법령', '사업', '센터', '프로그램', '프로젝트'
+      '교원', '학부모', '문제', '방안', '지침', '고시', '법령', '사업', '센터', '프로그램', '프로젝트',
+      '가칭', 'ai', 'AI', '인성', '창의', '평화', '인터넷', '미디어포털', '스마트기기'
     ]);
 
     // 현장에서 자주 쓰이는 줄임말·동의 표기·유사 용어 자동 매핑
     const KW_CUSTOM_SYNONYMS = {
       '학생 마음건강 지원 & 사회정서교육(SEL)': ['사회정서학습', '사회정서교육', '마음건강'],
       '비폭력 대화 기법 & 나-전달법(I-message)': ['나전달법', '아이메시지', 'I메시지', '비폭력대화'],
-      '학교 내 대안 교실 & Wee 프로젝트': ['위클래스', 'Wee클래스', '위센터', 'Wee센터', '대안교실'],
+      '학교 내 대안 교실 & Wee 프로젝트': ['위(Wee)프로젝트', '위(Wee) 프로젝트', '위프로젝트', 'Wee프로젝트', 'Wee 프로젝트', '위클래스', 'Wee클래스', '위센터', 'Wee센터', '대안교실'],
+      '인성·감성 교육': ['인성교육', '감성교육', '인성·감성교육'],
+      '창의·융합 교육 (STEAM & 메이커 교육)': ['창의융합교육', 'STEAM교육', '메이커교육'],
+      '평화·통일 교육 (공통 방향)': ['평화통일교육', '통일교육'],
+      '인터넷·스마트폰 과의존 예방': ['스마트폰과의존', '인터넷과의존'],
       '학교 폭력 사안 처리 체계 (학폭위·학교폭력제로센터)': ['학교폭력', '학폭위', '학폭', '학교폭력제로센터'],
       '학교 공간 재구조화 사업 (구, 그린 스마트 스쿨)': ['그린스마트스쿨', '그린스마트미래학교', '학교공간재구조화', '공간재구조화'],
       '교수평기 일체화': ['교수평기', '교수학습평가일체화'],
@@ -2625,15 +2630,19 @@
       return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    // 한글·숫자 단어 내부의 모든 띄어쓰기·하이픈·가운뎃점 차이를 유연하게 허용
+    // 4글자 이상 복합어에만 내부 띄어쓰기·하이픈·가운뎃점 차이를 유연하게 허용 (2~3글자 짧은 단어는 공백 분리 금지)
     function buildFlexiblePattern(alias) {
-      const compact = String(alias || '').replace(/[\s·\-\/]+/g, '');
+      const trimmed = String(alias || '').trim();
+      const compact = trimmed.replace(/[\s·\-\/]+/g, '');
       if (!compact) return '';
       if (/^[A-Za-z0-9]+$/.test(compact)) {
-        return escapeRegExp(alias.trim()).replace(/\s+/g, '[\\s\\-]*');
+        return escapeRegExp(trimmed).replace(/\s+/g, '[\\s\\-]*');
       }
-      // 글자 사이에 선택적 공백·가운뎃점·하이픈 허용 (예: 회복적 생활 교육 / 회복적생활교육 모두 매칭)
-      return Array.from(compact).map(ch => escapeRegExp(ch)).join('[\\s·\\-]*');
+      if (compact.length <= 3) {
+        return escapeRegExp(trimmed);
+      }
+      // 4글자 이상 복합어: 글자 사이에 선택적 공백·가운뎃점·하이픈 허용 (단, 줄바꿈은 불가)
+      return Array.from(compact).map(ch => escapeRegExp(ch)).join('[ \t·\\-]*');
     }
 
     let _kwMatcherCacheKey = '';
@@ -2697,10 +2706,10 @@
         if (!lookup.has(e.norm)) lookup.set(e.norm, e.id);
       });
 
-      // 1글자 오타(맞춤법 변형) 허용 대상: 5글자 이상(일반 단어 포함 시 6글자 이상) 고유 정책·전문 용어만 허용해 오탐 방지
+      // 1글자 오타(맞춤법 변형) 허용 대상: 일반 접미사(프로젝트·프로그램 등)로 인한 오탐 차단
       const fuzzyEntries = entries.filter(e => {
         if (!/[가-힣]/.test(e.norm)) return false;
-        const hasCommonWord = /(교육|학교|학생|활동|상담|수업|지도|유도|보호|지원|문화|센터|교실|과정)/.test(e.norm);
+        const hasCommonWord = /(교육|학교|학생|활동|상담|수업|지도|유도|보호|지원|문화|센터|교실|과정|프로젝트|프로그램|강좌|캠프|포털|위원회|규약)/.test(e.norm);
         return hasCommonWord ? e.normLen >= 6 : e.normLen >= 5;
       });
 
@@ -2751,8 +2760,12 @@
           if (diff === 1) {
             const rawStart = origIdx[i];
             const rawEnd = origIdx[i + L - 1] + 1;
-            // 줄바꿈을 가로지르는 오탐 방지
-            if (text.slice(rawStart, rawEnd).includes('\n')) continue;
+            const rawSlice = text.slice(rawStart, rawEnd);
+            // 줄바꿈이나 괄호·기호()[]가 섞인 조각(예: ')프로젝트') 오탐 방지
+            if (/[\n\r()\[\]{},.:;!?]/.test(rawSlice)) continue;
+            // 첫 글자가 한글/영문/숫자가 아니거나, 5글자 용어인데 첫 글자가 다르면 오탐 방지
+            if (!/^[가-힣A-Za-z0-9]/.test(rawSlice)) continue;
+            if (L <= 5 && normStr[i] !== alias[0]) continue;
             if (!isOverlapping(rawStart, rawEnd)) {
               extraRanges.push({ start: rawStart, end: rawEnd, kwId: entry.id, fuzzy: true });
             }
@@ -2780,6 +2793,10 @@
           const prev = start > 0 ? text[start - 1] : '';
           const next = end < text.length ? text[end] : '';
           if (/[A-Za-z]/.test(prev) || /[A-Za-z]/.test(next)) continue;
+        }
+        if (matched.length === 2 && /^[가-힣]{2}$/.test(matched)) {
+          const prev = start > 0 ? text[start - 1] : '';
+          if (/[가-힣]/.test(prev)) continue;
         }
         const kwId = lookup.get(matched.replace(/[\s·\-\/]+/g, '').toLowerCase());
         if (!kwId || !state.keywords[kwId]) continue;
