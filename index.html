@@ -110,6 +110,15 @@
           <span>답변 형식 가이드 보기</span>
         </button>
 
+        <!-- Discussion Quick Filter Button -->
+        <button type="button" data-wing-toggle-discussion class="w-full inline-flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+          <span class="inline-flex items-center gap-1.5 truncate">
+            <i data-lucide="message-circle-question" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">질문·논의 모아보기</span>
+          </span>
+          <span id="wing-disc-count" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-200/80 text-amber-900 shrink-0">0</span>
+        </button>
+
         <!-- Track Quick Filter -->
         <div class="space-y-1.5">
           <div class="text-[11px] font-bold text-slate-600 px-1">분류 바로가기</div>
@@ -228,6 +237,14 @@
       <button type="button" data-open-format-guide class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
         <i data-lucide="book-marked" class="w-4 h-4"></i>
         <span>답변 형식 가이드 보기</span>
+      </button>
+
+      <button type="button" data-wing-toggle-discussion class="w-full inline-flex items-center justify-between gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+        <span class="inline-flex items-center gap-1.5">
+          <i data-lucide="message-circle-question" class="w-4 h-4"></i>
+          <span>질문·논의 모아보기</span>
+        </span>
+        <span id="mobile-wing-disc-count" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-200/80 text-amber-900">0</span>
       </button>
 
       <div class="space-y-1.5">
@@ -1488,12 +1505,18 @@
       formatDrafts: {},
       openFormatPractice: {}, // qid -> boolean
       openFormatPreview: {}, // qid -> boolean
+      // discussionComments[qid] = [{ id, qid, targetTeacher, author, content, updatedAt }]
+      discussionComments: {},
+      commentAuthor: '',
+      editingCommentId: null,
       selectedWriterInShared: {},
       openSampleAnswers: {} // qid -> boolean
     };
 
     const FORMAT_STORAGE_KEY = 'kice_interview_format_answers_v1';
     const FORMAT_DRAFT_STORAGE_KEY = 'kice_interview_format_drafts_v1';
+    const DISCUSSION_STORAGE_KEY = 'kice_interview_discussion_comments_v1';
+    const COMMENT_AUTHOR_STORAGE_KEY = 'kice_interview_comment_author_v1';
 
     const ANSWER_FORMAT_DEFS = {
       type1: {
@@ -1689,6 +1712,56 @@
           }
         }
       } catch (e) {}
+      try {
+        const rawDisc = localStorage.getItem(DISCUSSION_STORAGE_KEY);
+        if (rawDisc) {
+          const parsedDisc = JSON.parse(rawDisc);
+          if (parsedDisc && typeof parsedDisc === 'object') {
+            state.discussionComments = normalizeDiscussionComments(parsedDisc);
+          }
+        }
+      } catch (e) {}
+      try {
+        const savedAuthor = localStorage.getItem(COMMENT_AUTHOR_STORAGE_KEY);
+        if (savedAuthor) state.commentAuthor = savedAuthor;
+      } catch (e) {}
+    }
+
+    function normalizeDiscussionComments(raw) {
+      const normalized = {};
+      if (!raw || typeof raw !== 'object') return normalized;
+      Object.entries(raw).forEach(([rawQid, arr]) => {
+        const qid = canonicalQid(rawQid);
+        if (!Array.isArray(arr)) return;
+        if (!normalized[qid]) normalized[qid] = [];
+        arr.forEach(item => {
+          if (!item || typeof item !== 'object' || !item.id || !item.content) return;
+          normalized[qid].push({
+            id: String(item.id),
+            qid: qid,
+            targetTeacher: String(item.targetTeacher || ''),
+            author: String(item.author || ''),
+            content: String(item.content || ''),
+            updatedAt: item.updatedAt ? String(item.updatedAt) : ''
+          });
+        });
+      });
+      return normalized;
+    }
+
+    function getCommentsForQuestion(qid, targetTeacher) {
+      const list = state.discussionComments[qid] || [];
+      if (!targetTeacher) return list;
+      return list.filter(c => !c.targetTeacher || c.targetTeacher === targetTeacher);
+    }
+
+    function getTeacherBadgeClass(teacherId) {
+      const t = TEACHERS.find(x => x.id === teacherId || x.name === teacherId);
+      return t ? t.badgeClass : 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function getTotalDiscussionQuestionCount() {
+      return QUESTIONS.filter(q => hasAnyDiscussionForQuestion(q.id)).length;
     }
 
     function normalizeFormatAnswers(rawFmt) {
@@ -1872,6 +1945,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, yearKeywordOwners: state.yearKeywordOwners }));
         localStorage.setItem(FORMAT_STORAGE_KEY, JSON.stringify(state.formatAnswers));
+        localStorage.setItem(DISCUSSION_STORAGE_KEY, JSON.stringify(state.discussionComments));
       } catch (e) {}
     }
 
@@ -2032,8 +2106,12 @@
 
     function hasAnyDiscussionForQuestion(qid) {
       const rec = state.answers[qid];
-      if (!rec || !rec.byTeacher) return false;
-      return Object.values(rec.byTeacher).some(entry => Boolean(entry && entry.discussion && entry.discussion.trim()));
+      const hasLegacy = Boolean(
+        rec && rec.byTeacher &&
+        Object.values(rec.byTeacher).some(entry => Boolean(entry && entry.discussion && entry.discussion.trim()))
+      );
+      const hasComments = Boolean((state.discussionComments[qid] || []).length > 0);
+      return hasLegacy || hasComments;
     }
 
     function hasTeacherAnswer(qid, teacherId) {
@@ -2064,12 +2142,14 @@
           const normalizedNext = normalizeAnswers(json.answers);
           const nextOwners = extractYearKeywordOwners(json.answers) || state.yearKeywordOwners;
           const nextFmt = json.formatAnswers ? normalizeFormatAnswers(json.formatAnswers) : state.formatAnswers;
-          const prevStr = JSON.stringify({ a: state.answers, o: state.yearKeywordOwners, f: state.formatAnswers });
-          const nextStr = JSON.stringify({ a: normalizedNext, o: nextOwners, f: nextFmt });
+          const nextDisc = json.discussionComments ? normalizeDiscussionComments(json.discussionComments) : state.discussionComments;
+          const prevStr = JSON.stringify({ a: state.answers, o: state.yearKeywordOwners, f: state.formatAnswers, d: state.discussionComments });
+          const nextStr = JSON.stringify({ a: normalizedNext, o: nextOwners, f: nextFmt, d: nextDisc });
           if (prevStr !== nextStr) {
             state.answers = normalizedNext;
             state.yearKeywordOwners = nextOwners;
             state.formatAnswers = nextFmt;
+            state.discussionComments = nextDisc;
             saveLocalState();
             if (silent && isUserEditingTextarea()) {
               syncState.pendingRender = true;
@@ -2103,6 +2183,9 @@
           if (nextOwners) state.yearKeywordOwners = nextOwners;
           if (json.formatAnswers) {
             state.formatAnswers = normalizeFormatAnswers(json.formatAnswers);
+          }
+          if (json.discussionComments) {
+            state.discussionComments = normalizeDiscussionComments(json.discussionComments);
           }
           saveLocalState();
           renderMainTabs();
@@ -2186,6 +2269,67 @@
         updatedAt
       });
       showToast(`${teacherId} 답변 형식 연습이 저장·공유되었습니다.`);
+    }
+
+    function saveDiscussionComment(qid, targetTeacher, author, content, existingId) {
+      const trimmed = (content || '').trim();
+      if (!author) {
+        showToast('먼저 질문·논의 작성자(선생님)를 선택해 주세요.');
+        return false;
+      }
+      if (!trimmed) {
+        showToast('질문이나 논의 내용을 입력해 주세요.');
+        return false;
+      }
+      syncState.lastLocalMutationAt = Date.now();
+      const updatedAt = new Date().toISOString();
+      const id = existingId || (`c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+      if (!state.discussionComments[qid]) state.discussionComments[qid] = [];
+      const list = state.discussionComments[qid];
+      const idx = list.findIndex(c => c.id === id);
+      const record = { id, qid, targetTeacher: targetTeacher || '', author, content: trimmed, updatedAt };
+      if (idx >= 0) {
+        list[idx] = record;
+      } else {
+        list.push(record);
+      }
+      state.commentAuthor = author;
+      state.editingCommentId = null;
+      try { localStorage.setItem(COMMENT_AUTHOR_STORAGE_KEY, author); } catch (e) {}
+      saveLocalState();
+      postToSheet({
+        action: 'saveDiscussionComment',
+        id,
+        qid,
+        targetTeacher: targetTeacher || '',
+        author,
+        content: trimmed,
+        updatedAt
+      });
+      renderQuickWing();
+      renderQuestions();
+      showToast(existingId ? '질문·논의 내용이 수정되었습니다.' : `${author}의 질문·논의가 등록되었습니다.`);
+      return true;
+    }
+
+    function deleteDiscussionComment(qid, commentId) {
+      if (!state.discussionComments[qid]) return;
+      syncState.lastLocalMutationAt = Date.now();
+      state.discussionComments[qid] = state.discussionComments[qid].filter(c => c.id !== commentId);
+      if (state.discussionComments[qid].length === 0) {
+        delete state.discussionComments[qid];
+      }
+      if (state.editingCommentId === commentId) {
+        state.editingCommentId = null;
+      }
+      saveLocalState();
+      postToSheet({
+        action: 'deleteDiscussionComment',
+        id: commentId
+      });
+      renderQuickWing();
+      renderQuestions();
+      showToast('질문·논의가 삭제되었습니다.');
     }
 
     function selectWriterInShared(qid, teacherId) {
@@ -2553,8 +2697,18 @@
                   <div><span class="font-semibold text-emerald-700">아이디어: </span><span class="text-slate-800 whitespace-pre-line">${escapeHtml(entry.ideas)}</span></div>
                 ` : ''}
                 ${entry.discussion && entry.discussion.trim() ? `
-                  <div class="mt-1 p-2 rounded-md bg-amber-50 border border-amber-200/80"><span class="font-semibold text-amber-800">질문/논의: </span><span class="text-amber-950 whitespace-pre-line">${escapeHtml(entry.discussion)}</span></div>
+                  <div class="mt-1 p-2 rounded-md bg-amber-50 border border-amber-200/80"><span class="font-semibold text-amber-800">기존 질문/논의 메모: </span><span class="text-amber-950 whitespace-pre-line">${escapeHtml(entry.discussion)}</span></div>
                 ` : ''}
+                ${(() => {
+                  const cs = getCommentsForQuestion(qid, teacher.id);
+                  if (cs.length === 0) return '';
+                  return `<div class="mt-1 space-y-1">${cs.map(c => `
+                    <div class="p-2 rounded-md bg-amber-50/80 border border-amber-200/70">
+                      <span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold mr-1 ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
+                      <span class="text-amber-950 whitespace-pre-line">${escapeHtml(c.content)}</span>
+                    </div>
+                  `).join('')}</div>`;
+                })()}
               </div>
             `).join('')}
           </div>
@@ -3058,17 +3212,90 @@
                     </div>
                   </div>
 
-                  <!-- 4. 질문 / 논의사항 -->
-                  <div>
-                    <label for="ans-disc-${q.id}" class="block text-[13px] font-bold text-amber-800 mb-1">4. 질문 / 논의사항</label>
-                    <textarea
-                      id="ans-disc-${q.id}"
-                      data-draft-qid="${q.id}"
-                      data-draft-writer="${activeWriter}"
-                      rows="2"
-                      placeholder="스터디에서 피드백 받고 싶은 부분이나 다 같이 논의해 보고 싶은 내용을 적어보세요..."
-                      class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-amber-50/40 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
-                    >${escapeHtml(displayEntry.discussion || '')}</textarea>
+                  <!-- 4. 질문 / 논의사항 (작성자 선택형 댓글 통일 · 기존 H열 메모 보존) -->
+                  <div class="rounded-xl border border-amber-200 bg-amber-50/35 p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 text-[13px] font-bold text-amber-900">
+                        <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600"></i>
+                        <span>4. 질문 / 논의사항</span>
+                        <span class="text-[11px] font-semibold text-amber-700">(${activeWriter} 답변 대상)</span>
+                      </div>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">댓글 ${getCommentsForQuestion(q.id, activeWriter).length}건</span>
+                    </div>
+
+                    ${savedEntry.discussion && savedEntry.discussion.trim() ? `
+                      <div class="p-2.5 rounded-lg bg-white/90 border border-amber-200/80 text-xs space-y-1">
+                        <div class="font-bold text-amber-800">기존 질문/논의 메모 (보존됨)</div>
+                        <div class="text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(savedEntry.discussion)}</div>
+                      </div>
+                    ` : ''}
+
+                    <div class="space-y-2">
+                      ${(() => {
+                        const qComments = getCommentsForQuestion(q.id, activeWriter);
+                        if (qComments.length === 0) {
+                          return `<div class="text-xs text-slate-500 py-1">아직 등록된 질문이나 논의사항이 없습니다. 아래에서 작성자를 선택해 남겨 보세요.</div>`;
+                        }
+                        return qComments.map(c => {
+                          const isEditing = state.editingCommentId === c.id;
+                          return isEditing ? `
+                            <div class="p-2.5 rounded-lg bg-white border border-amber-300 space-y-2">
+                              <div class="flex items-center gap-2 text-xs">
+                                <span class="px-2 py-0.5 rounded-md border font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
+                                <span class="text-amber-700 font-semibold">댓글 수정 중</span>
+                              </div>
+                              <textarea id="edit-disc-text-${c.id}" rows="2" class="w-full p-2.5 text-sm text-slate-900 bg-amber-50/30 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y">${escapeHtml(c.content)}</textarea>
+                              <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" data-cancel-edit-comment class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">취소</button>
+                                <button type="button" data-save-edit-comment="${c.id}" data-qid="${q.id}" data-target="${activeWriter}" data-author="${escapeHtml(c.author)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">수정 저장</button>
+                              </div>
+                            </div>
+                          ` : `
+                            <div class="p-2.5 rounded-lg bg-white border border-amber-200/80 space-y-1">
+                              <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
+                                  ${c.updatedAt ? `<span class="text-[11px] text-slate-400">${formatDateShort(c.updatedAt)}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1">
+                                  <button type="button" data-edit-comment="${c.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-amber-800 hover:bg-amber-50 transition">수정</button>
+                                  <button type="button" data-delete-comment="${c.id}" data-qid="${q.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">삭제</button>
+                                </div>
+                              </div>
+                              <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(c.content)}</div>
+                            </div>
+                          `;
+                        }).join('');
+                      })()}
+                    </div>
+
+                    <div class="pt-2 border-t border-amber-200/70 space-y-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label for="comment-author-${q.id}" class="text-xs font-bold text-amber-900">작성자</label>
+                        <select id="comment-author-${q.id}" data-comment-author-select class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                          <option value="">선생님 선택...</option>
+                          ${TEACHERS.map(t => `<option value="${t.id}" ${(state.commentAuthor || (getActiveTeacherObj()?.id || '')) === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+                        </select>
+                        <span class="text-[11px] text-amber-700">선택한 이름은 브라우저에 자동 기억됩니다.</span>
+                      </div>
+                      <div class="flex flex-col sm:flex-row gap-2">
+                        <textarea
+                          id="comment-input-${q.id}"
+                          rows="2"
+                          placeholder="${activeWriter} 답변에 대한 질문이나 논의사항을 적어 등록하세요..."
+                          class="flex-1 p-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed resize-y"
+                        ></textarea>
+                        <button
+                          type="button"
+                          data-add-comment="${q.id}"
+                          data-target="${activeWriter}"
+                          class="sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition shrink-0"
+                        >
+                          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                          <span>등록</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -3109,12 +3336,12 @@
           const mainEl = document.getElementById(`ans-main-${qid}`);
           const kwEl = document.getElementById(`ans-kw-${qid}`);
           const ideaEl = document.getElementById(`ans-idea-${qid}`);
-          const discEl = document.getElementById(`ans-disc-${qid}`);
+          const prevLegacyDisc = state.answers[qid]?.byTeacher?.[writer]?.discussion || '';
           setDraft(qid, writer, {
             myAnswer: mainEl ? mainEl.value : '',
             keywords: kwEl ? kwEl.value : '',
             ideas: ideaEl ? ideaEl.value : '',
-            discussion: discEl ? discEl.value : ''
+            discussion: prevLegacyDisc
           });
         });
 
@@ -3172,16 +3399,75 @@
           const mainEl = document.getElementById(`ans-main-${qid}`);
           const kwEl = document.getElementById(`ans-kw-${qid}`);
           const ideaEl = document.getElementById(`ans-idea-${qid}`);
-          const discEl = document.getElementById(`ans-disc-${qid}`);
+          const prevLegacyDisc = state.answers[qid]?.byTeacher?.[writer]?.discussion || '';
           saveAnswer(
             qid,
             writer,
             mainEl ? mainEl.value : '',
             kwEl ? kwEl.value : '',
             ideaEl ? ideaEl.value : '',
-            discEl ? discEl.value : ''
+            prevLegacyDisc
           );
           renderQuestions();
+        });
+      });
+
+      // Comment author selector persistence
+      container.querySelectorAll('select[data-comment-author-select]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          state.commentAuthor = sel.value;
+          try { localStorage.setItem(COMMENT_AUTHOR_STORAGE_KEY, sel.value); } catch (e) {}
+          container.querySelectorAll('select[data-comment-author-select]').forEach(other => {
+            if (other !== sel) other.value = sel.value;
+          });
+        });
+      });
+
+      // Add discussion comment
+      container.querySelectorAll('button[data-add-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.addComment;
+          const target = btn.dataset.target;
+          const authorEl = document.getElementById(`comment-author-${qid}`);
+          const inputEl = document.getElementById(`comment-input-${qid}`);
+          const author = authorEl ? authorEl.value : state.commentAuthor;
+          const ok = saveDiscussionComment(qid, target, author, inputEl ? inputEl.value : '', null);
+          if (ok && inputEl) inputEl.value = '';
+        });
+      });
+
+      // Edit discussion comment
+      container.querySelectorAll('button[data-edit-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editingCommentId = btn.dataset.editComment;
+          renderQuestions();
+        });
+      });
+      container.querySelectorAll('button[data-cancel-edit-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editingCommentId = null;
+          renderQuestions();
+        });
+      });
+      container.querySelectorAll('button[data-save-edit-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.saveEditComment;
+          const qid = btn.dataset.qid;
+          const target = btn.dataset.target;
+          const author = btn.dataset.author;
+          const ta = document.getElementById(`edit-disc-text-${cid}`);
+          saveDiscussionComment(qid, target, author, ta ? ta.value : '', cid);
+        });
+      });
+
+      // Delete discussion comment
+      container.querySelectorAll('button[data-delete-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.deleteComment;
+          const qid = btn.dataset.qid;
+          if (confirm('이 질문·논의 댓글을 삭제할까요?')) {
+            deleteDiscussionComment(qid, cid);
+          }
         });
       });
 
@@ -3471,6 +3757,33 @@
       ['wing-q-count', 'mobile-wing-q-count'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = `${filtered.length}문항`;
+      });
+      const discTotal = getTotalDiscussionQuestionCount();
+      ['wing-disc-count', 'mobile-wing-disc-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${discTotal}문항`;
+      });
+      const isDiscOnly = state.statusFilter === 'hasDiscussion';
+      document.querySelectorAll('button[data-wing-toggle-discussion]').forEach(btn => {
+        if (isDiscOnly) {
+          btn.className = btn.className
+            .replace('bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200', 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600');
+        } else {
+          btn.className = btn.className
+            .replace('bg-amber-500 hover:bg-amber-600 text-white border-amber-600', 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200');
+        }
+      });
+
+      document.querySelectorAll('button[data-wing-toggle-discussion]').forEach(btn => {
+        btn.onclick = () => {
+          state.statusFilter = (state.statusFilter === 'hasDiscussion') ? 'all' : 'hasDiscussion';
+          renderFilters();
+          renderBanner();
+          renderQuestions();
+          renderQuickWing();
+          closeMobileWing();
+          scrollToQuestionsTop();
+        };
       });
 
       document.querySelectorAll('button[data-wing-track]').forEach(btn => {
