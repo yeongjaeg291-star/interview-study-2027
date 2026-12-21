@@ -398,10 +398,11 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap justify-end">
-          <div id="unsaved-draft-badge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-200 bg-amber-50 text-amber-800">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span id="unsaved-draft-text">임시보관 0건</span>
-          </div>
+          <button id="unsaved-draft-badge" type="button" title="클릭하면 저장이 필요한 임시보관 문항으로 바로 이동합니다" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shadow-sm transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+            <span id="unsaved-draft-text" class="truncate max-w-[260px] sm:max-w-[360px]">임시보관 0건</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 text-amber-700"></i>
+          </button>
           <div id="sync-status-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>구글 시트 실시간 공유 중</span>
@@ -887,6 +888,27 @@
   </div>
 
   <!-- Toast Notification -->
+  
+  <!-- Unsaved Drafts Jump Modal -->
+  <div id="modal-unsaved-drafts" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-amber-50/70">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <h3 class="text-base font-bold text-slate-900">저장 필요한 임시보관 목록</h3>
+          <span id="unsaved-drafts-modal-count" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-200/80 text-amber-900">0건</span>
+        </div>
+        <button id="btn-close-unsaved-drafts" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 text-xs text-slate-600">
+        항목을 클릭하면 해당 연도·문항·선생님 작성 칸으로 바로 이동합니다. 이동 후 <strong>저장</strong> 버튼을 눌러 반영해 주세요.
+      </div>
+      <div id="unsaved-drafts-modal-list" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-text">저장되었습니다.</span>
@@ -2509,18 +2531,187 @@
       return countUnsavedDrafts() > 0;
     }
 
+    function getUnsavedDraftItems() {
+      const items = [];
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const pushFromMap = (draftMap, kind) => {
+        Object.entries(draftMap || {}).forEach(([key, val]) => {
+          const sepIdx = key.indexOf('::');
+          if (sepIdx === -1) return;
+          const qid = key.slice(0, sepIdx);
+          const writer = key.slice(sepIdx + 2);
+          const q = qMap.get(qid);
+          let preview = '';
+          if (kind === 'answer' && val) {
+            preview = (val.myAnswer || val.keywords || val.ideas || val.discussion || '').trim();
+          } else if (kind === 'format' && val && val.steps) {
+            preview = Object.values(val.steps).map(v => String(v || '').trim()).filter(Boolean).join(' / ');
+          }
+          items.push({
+            key,
+            qid,
+            writer,
+            kind, // 'answer' | 'format'
+            kindLabel: kind === 'format' ? '답변 형식 연습' : '답변 정리',
+            year: q ? q.year : '',
+            track: q ? q.track : '',
+            type: q ? q.type : qid,
+            preview: preview.replace(/\s+/g, ' ').slice(0, 70)
+          });
+        });
+      };
+      pushFromMap(state.drafts, 'answer');
+      pushFromMap(state.formatDrafts, 'format');
+      const trackOrder = { '교과': 1, '비교과': 2, '공통': 3 };
+      items.sort((a, b) => {
+        if ((b.year || 0) !== (a.year || 0)) return (b.year || 0) - (a.year || 0);
+        if ((trackOrder[a.track] || 9) !== (trackOrder[b.track] || 9)) return (trackOrder[a.track] || 9) - (trackOrder[b.track] || 9);
+        return String(a.type).localeCompare(String(b.type), 'ko');
+      });
+      return items;
+    }
+
+    function formatDraftShortLabel(item) {
+      const loc = [item.year ? `${item.year}년` : '', item.track, item.type].filter(Boolean).join(' ');
+      const extra = item.kind === 'format' ? ' · 답변형식' : '';
+      return `${loc} (${item.writer}${extra})`;
+    }
+
+    function jumpToUnsavedDraft(item) {
+      if (!item || !item.qid) return;
+      const modal = document.getElementById('modal-unsaved-drafts');
+      if (modal) modal.classList.add('hidden');
+
+      const hasTeacherTab = TEACHERS.some(t => t.id === item.writer);
+      state.activeTab = hasTeacherTab ? item.writer : '종합';
+      if (!hasTeacherTab) {
+        state.selectedWriterInShared[item.qid] = item.writer;
+      }
+
+      // Reset any filter that would hide the target question
+      if (state.yearFilter !== '전체' && String(state.yearFilter) !== String(item.year)) {
+        state.yearFilter = '전체';
+        const el = document.getElementById('year-filter');
+        if (el) el.value = '전체';
+      }
+      if (state.trackFilter !== '전체' && state.trackFilter !== item.track) {
+        state.trackFilter = '전체';
+        const el = document.getElementById('track-filter');
+        if (el) el.value = '전체';
+      }
+      if (state.statusFilter !== 'all') {
+        state.statusFilter = 'all';
+        const el = document.getElementById('status-filter');
+        if (el) el.value = 'all';
+      }
+      if (state.searchQuery) {
+        state.searchQuery = '';
+        const el = document.getElementById('search-input');
+        if (el) el.value = '';
+      }
+      if (item.kind === 'format') {
+        state.openFormatPractice[item.qid] = true;
+      }
+
+      renderAll();
+
+      setTimeout(() => {
+        const card = document.querySelector(`article[data-question-id="${item.qid}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-4', 'ring-amber-400', 'transition-all');
+          setTimeout(() => {
+            card.classList.remove('ring-4', 'ring-amber-400');
+          }, 2200);
+          if (item.kind === 'format') {
+            const fmtBox = document.getElementById(`fmt-draft-badge-${item.qid}`);
+            if (fmtBox) fmtBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            const ta = card.querySelector(`textarea[data-draft-qid="${item.qid}"][data-draft-writer="${item.writer}"]`);
+            if (ta) {
+              try { ta.focus({ preventScroll: true }); } catch (e) {}
+            }
+          }
+        }
+        showToast(`${formatDraftShortLabel(item)} 임시보관 위치로 이동했습니다.`);
+      }, 60);
+    }
+
+    function openUnsavedDraftsModal() {
+      const items = getUnsavedDraftItems();
+      if (items.length === 0) {
+        showToast('저장이 필요한 임시보관 항목이 없습니다.');
+        return;
+      }
+      if (items.length === 1) {
+        jumpToUnsavedDraft(items[0]);
+        return;
+      }
+      const modal = document.getElementById('modal-unsaved-drafts');
+      const countEl = document.getElementById('unsaved-drafts-modal-count');
+      const listEl = document.getElementById('unsaved-drafts-modal-list');
+      if (!modal || !listEl) return;
+      if (countEl) countEl.textContent = `${items.length}건`;
+      listEl.innerHTML = items.map((item, idx) => {
+        const trackTone = item.track === '교과'
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : item.track === '비교과'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-violet-50 text-violet-700 border-violet-200';
+        const kindTone = item.kind === 'format'
+          ? 'bg-sky-50 text-sky-700 border-sky-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <button type="button" data-jump-draft-idx="${idx}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition flex items-start justify-between gap-3 group">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white">${escapeHtml(String(item.year))}년</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold border ${trackTone}">${escapeHtml(item.track)}</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-white border border-slate-200 text-slate-800">${escapeHtml(item.type)}</span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">${escapeHtml(item.writer)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${kindTone}">${escapeHtml(item.kindLabel)}</span>
+              </div>
+              ${item.preview ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(item.preview)}</p>` : '<p class="text-xs text-slate-400">수정된 내용이 임시보관되어 있습니다.</p>'}
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 group-hover:bg-amber-200 transition">
+              이동
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('button[data-jump-draft-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = items[Number(btn.dataset.jumpDraftIdx)];
+          if (target) jumpToUnsavedDraft(target);
+        });
+      });
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function updateDraftHeaderBadge() {
       const badge = document.getElementById('unsaved-draft-badge');
       const text = document.getElementById('unsaved-draft-text');
       if (!badge || !text) return;
-      const count = countUnsavedDrafts();
+      const items = getUnsavedDraftItems();
+      const count = items.length;
       if (count > 0) {
-        text.textContent = `임시보관 ${count}건 (저장 필요)`;
+        const first = items[0];
+        if (count === 1) {
+          text.textContent = `임시보관 1건 · ${formatDraftShortLabel(first)} 저장 필요`;
+        } else {
+          text.textContent = `임시보관 ${count}건 · ${first.year}년 ${first.track} ${first.type} 외 ${count - 1}건`;
+        }
+        badge.title = '클릭해 이동:\n' + items.map((it, i) => `${i + 1}. ${formatDraftShortLabel(it)}`).join('\n');
         badge.classList.remove('hidden');
         badge.classList.add('inline-flex');
       } else {
         badge.classList.add('hidden');
         badge.classList.remove('inline-flex');
+        badge.title = '';
       }
     }
 
@@ -5392,6 +5583,19 @@
         renderQuestions();
         renderQuickWing();
       });
+
+      const unsavedBadgeBtn = document.getElementById('unsaved-draft-badge');
+      if (unsavedBadgeBtn) {
+        unsavedBadgeBtn.addEventListener('click', () => openUnsavedDraftsModal());
+      }
+      const closeUnsavedModalBtn = document.getElementById('btn-close-unsaved-drafts');
+      const unsavedModalEl = document.getElementById('modal-unsaved-drafts');
+      if (closeUnsavedModalBtn && unsavedModalEl) {
+        closeUnsavedModalBtn.addEventListener('click', () => unsavedModalEl.classList.add('hidden'));
+        unsavedModalEl.addEventListener('click', (e) => {
+          if (e.target === unsavedModalEl) unsavedModalEl.classList.add('hidden');
+        });
+      }
 
       window.addEventListener('beforeunload', (e) => {
         if (hasAnyUnsavedDrafts()) {
