@@ -285,6 +285,99 @@
     html[data-theme="dark"] .hover\:bg-slate-50:hover,
     html[data-theme="dark"] .hover\:bg-slate-100:hover,
     html[data-theme="dark"] .hover\:bg-slate-200:hover { background-color: #2f3a4f !important; }
+
+    /* Keyword Dictionary Inline Links & Live Chips */
+    .kw-inline-link {
+      display: inline;
+      padding: 0 2px;
+      margin: 0;
+      border: 0;
+      border-bottom: 1.5px dashed #10b981;
+      background: rgba(16, 185, 129, 0.09);
+      color: #065f46;
+      font: inherit;
+      font-weight: 600;
+      line-height: inherit;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      text-align: left;
+    }
+    .kw-inline-link:hover {
+      background: rgba(16, 185, 129, 0.22);
+      color: #064e3b;
+    }
+    [data-theme="dark"] .kw-inline-link {
+      background: rgba(16, 185, 129, 0.2);
+      border-bottom-color: #34d399;
+      color: #6ee7b7 !important;
+    }
+    [data-theme="dark"] .kw-inline-link:hover {
+      background: rgba(16, 185, 129, 0.34);
+      color: #a7f3d0 !important;
+    }
+
+    /* Dedicated Print Handout (연도·선생님별 1장 6문항 단권화) */
+    #print-sheet-root {
+      display: none;
+    }
+    .print-year-page {
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .print-grid-landscape {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .print-grid-portrait {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .print-q-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 8px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    @media print {
+      body.printing-handout {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.printing-handout > *:not(#print-sheet-root) {
+        display: none !important;
+      }
+      body.printing-handout #print-sheet-root {
+        display: block !important;
+        width: 100% !important;
+      }
+      .print-year-page {
+        page-break-after: always;
+        break-after: page;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: 0 !important;
+      }
+      .print-year-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -320,6 +413,10 @@
           <button id="btn-open-format-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
             <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
             <span>답변 형식 가이드</span>
+          </button>
+          <button id="btn-open-print-sheet" type="button" title="연도·선생님별 1장(6문항) 단권화 인쇄 및 PDF 저장" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>단권화 인쇄</span>
           </button>
           <button id="btn-refresh-sheet" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -1804,7 +1901,7 @@
     const DISCUSSION_STORAGE_KEY = 'kice_interview_discussion_comments_v1';
     const COMMENT_AUTHOR_STORAGE_KEY = 'kice_interview_comment_author_v1';
     const KEYWORD_STORAGE_KEY = 'kice_interview_keywords_v1';
-    const DEFAULT_KEYWORDS = [{"id": "kw_01", "term": "고교학점제 & 최소 성취수준 보장지도", "tag": "평가원", "definition": "2022 개정 교육과정 기준 3년 최소 192학점(교과 174+창체 18)을 이수하는 제도다. 공통과목은 출석률 2/3 이상과 학업성취율 40% 이상, 선택과목은 출석률 2/3 이상이 이수 기준이며, 미이수 우려·발생 시 예방지도 및 최소 성취수준 보장지도(보충지도)를 거쳐 재이수·대체이수 기회를 제공한다.", "articles": [{"id": "a_01", "title": "교육부 > 2026년 고교학점제 안착을 위한 지원 대책", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105581&lev=0&m=020501", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_02", "term": "공동 교육과정 & 주문형 강좌", "tag": "평가원", "definition": "학생의 과목 선택권 보장을 위해 소수 희망 과목을 열어 정규 교육과정과 동일하게 평가·생기부에 기재하는 제도다. 공동 교육과정은 인근 학교·온라인 학교·대학과 협력 운영(본교생 비율 50% 이하)하며, 주문형 강좌는 단위학교 내에서 소수 학생을 위해 개설한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_03", "term": "과정 중심 평가", "tag": "평가원", "definition": "교육과정 성취기준에 기반해 교수·학습 과정에서 학생의 변화와 성장에 대한 피드백을 수시로 제공하며 과정과 결과를 모두 평가하는 방식이다. 수업 중 수행평가 원칙, 채점기준표(루브릭) 활용, 구체적·긍정적 피드백이 핵심이다.", "articles": [{"id": "a_03", "title": "'AI시대 교육 방향' 토론회서 한 목소리…대입제도 전반 개편해야 (한겨레)", "url": "https://www.hani.co.kr/arti/society/schooling/1292484.html", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_04", "term": "공생의 길(물길·숲길) 프로젝트 · 생태전환학교", "tag": "전남광주 시책", "definition": "학생이 주도적으로 내 고장의 자연환경을 이해하고 생태감수성과 생태시민 역량을 기르는 프로젝트다. 생태전환학교(광주 31교)·탄소중립 선도학교(전남 40교)는 기후변화와 환경재난에 대응해 교육과정 2시간 이상 의무화와 함께 지속가능한 삶을 위한 생태전환교육을 실천한다.", "articles": [{"id": "a_04", "title": "전남광주통합특별시교육청, 기후·에너지 연계 생태전환교육 강화", "url": "https://www.joongangenews.com/news/articleView.html?idxno=572306", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_05", "term": "교권 & 지역교권보호위원회(교보위)", "tag": "평가원", "definition": "교권은 교사가 전문성과 자율성을 존중받으며 교육할 권리로, 학생 인권·학부모 교육 참여권과 상호 보완 관계다. 침해 발생 시 교권보호 담당자→교감→학교장 신고→교육지원청 지역교권보호위원회(교보위) 접수 순으로 대응하며, 중대 침해 시 즉각 분리 및 심리치료 지원을 실시한다.", "articles": [{"id": "a_05", "title": "교육부 > 학교민원 대응 및 교육활동 보호 강화 방안", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?m=020501&s=moe&page=17&boardID=340&boardSeq=105582&lev=0&opType=N", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_06", "term": "교권 확립·학습권 보호 지침 & 학생 생활지도 고시", "tag": "평가원", "definition": "정당한 생활지도 기준 6가지(상담·조언·주의·훈육·훈계·보상)와 상담 원칙(비밀 누설 금지, 수업 외 시간 원칙, 폭언 등 발생 시 즉시 중단 가능)을 규정한다. 생활지도 불응 시 교육활동 침해 조치 및 징계 요청이 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_07", "term": "교사 소진(번아웃)", "tag": "평가원", "definition": "업무 과중·악성 민원·조직 내 갈등으로 정서적 고갈·성취감 저하·비인간화를 겪는 상태다. 관리자 업무 조정, 선배 상담, 교육청 치유 지원센터 심리 상담, 전문적 학습공동체 정서 지지 등으로 예방·회복한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_08", "term": "교사 정치 기본권", "tag": "평가원", "definition": "현행 헌법의 교원의 정치적 중립 규정과 정당 가입·선거 운동 등 제한 완화를 둘러싼 쟁점이다. 시민 기본권·교육 정책 참여 확대(찬성)와 교실 내 정치 편향·갈등 우려(반대)의 양면을 균형 있게 다룬다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_09", "term": "교수평기 일체화", "tag": "평가원", "definition": "교육과정(성취기준 재구성)→수업(삶과 연계·배움 중심)→평가(성장 중심·과정 중심)→기록(누가 기록)이 연속적·유기적으로 이어져야 한다는 원칙이다. 교사의 교육과정 문해력과 공교육 신뢰도 증진이 핵심 효과다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_10", "term": "교육 복지 & 교육 평등", "tag": "평가원", "definition": "취약계층 학생 지원 시 일회성 사업을 지양하고 단위학교 교육복지 네트워크를 통해 교육 격차 완화·양극화 해소를 지향하는 정책이다. 기회·내용 평등 및 소규모 학교 차등 지원과 연결해 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_11", "term": "교육 자원봉사", "tag": "평가원", "definition": "프로그램 지도교사 활동, 학생과 함께하는 사회 봉사활동 참여, 현장체험학습 보조, 급식실 배식 도우미 등 교사의 자발적 교육 봉사 활동을 뜻한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_12", "term": "교육 지산지소 · (가칭)미래전략산업인재원 · AI·반도체 인재 양성", "tag": "전남광주 시책", "definition": "지역의 역사·생태·첨단 산업 인프라를 배움의 자원으로 삼아 지역 인재를 양성·정주시키는 교육 지산지소(敎育 地産地消) 기반 역점과제다. 미래전략산업인재원 설립, 미래전략산업(반도체) 교육센터(미니팹 기반 공동실습), AI·반도체 산업 연계 교육특구 지정·운영을 추진한다.", "articles": [{"id": "a_12a", "title": "전남광주교육청, 반도체 인재양성 이끌 교원 전문성 강화", "url": "https://nuriilbo.com/news/article.html?no=965366", "addedBy": "기본자료"}, {"id": "a_12b", "title": "전남광주교육청, 미래전략산업인재원 설립 본격화", "url": "http://m.ibnews.or.kr/136517", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_13", "term": "교육활동보호센터 · 위기교실 케어샘 · 공존교실", "tag": "전남광주 시책", "definition": "역점과제 1(배움과 수업에 집중하는 현장 지원 강화)의 핵심 사업이다. 교육활동보호센터는 침해 예방 및 피해 교원 치유·회복을, 위기교실 케어샘은 교실 내 보조인력 긴급·한시 투입을, 공존교실은 수업 참여가 어려운 학생의 생활지도 지원을 담당한다.", "articles": [{"id": "a_13a", "title": "전남광주, 교육감 직속 교권보호 전담조직 신설 (한국교육신문)", "url": "https://www.hangyo.com/news/article.html?no=110506", "addedBy": "기본자료"}, {"id": "a_13b", "title": "전남광주교육청, 교원 교육활동 침해 '원스톱' 지원 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261221106400054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_14", "term": "교원의 전문성 신장 & 전문적 학습공동체(전학공)", "tag": "평가원", "definition": "개인 차원의 수업 성찰일지·수업 코칭·공개 수업·연수와 협력 차원의 전문적 학습공동체(전학공)로 전문성을 신장한다. 공유된 비전·자발성·협력 학습을 특징으로 하며, 일과 중 정기 전학공의 날 확보와 관리자 지지가 성공 조건이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_15", "term": "구상형 vs 즉답형 (평가원 진행 방식)", "tag": "평가원", "definition": "사전 구상실에서 준비하는 구상형과 면접실에서 바로 답하는 즉답형으로 구성된다. 평가원은 구상실에서 즉답형 상황이 먼저 제시되는 경우가 많아 빈출 질문을 미리 예측할 수 있으며, 시간이 부족하면 핵심 키워드 2~3문장이라도 시간 내 마무리해야 한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_16", "term": "권역별 학생마음치유센터", "tag": "전남광주 시책", "definition": "2027년 기본방향 및 표준 운영체계 마련을 추진하는 마음건강 통합 지원 거점이다. 정서·행동특성검사, 마음EASY검사, 위(Wee)센터 자문의·위(Wee)닥터, 학생 마음바우처, 병원치유형 대안교육 위탁교육기관과 연계한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_17", "term": "글로컬독서인문교육 · 전남광주독서인문학교", "tag": "전남광주 시책", "definition": "책으로 여는 아침, 청소년작가교실, 독서마라톤 등과 함께 운영되는 전남광주독서인문학교는 의(義), 문학·역사·철학·예술을 탐구·실천·성찰하며 명견만리(明見萬里, 세상을 보는 안목과 포용력)를 갖춘 사람을 기르는 학교다.", "articles": [{"id": "a_17", "title": "전남광주교육청, 한강 작품 속 광주·여순·제주 탐방", "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000095254", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_18", "term": "글로컬 여권(旅券) 프로젝트", "tag": "전남광주 시책", "definition": "모든 학생에게 학령기 중 최소 1회 이상 국제교류 기회를 보장하고 교육과정과 연계한 국제교류를 지원하는 2027년 신규 프로젝트다. 학생 국제교류(115교), 화상 기반 국제교류(160팀), 글로컬 문화이해교실(310팀)과 연계된다.", "articles": [{"id": "a_18", "title": "광주서부교육지원청, '글로벌 리더 다가치 세계 한 바퀴' 운영", "url": "https://www.kitvnews.co.kr/news/article.html?no=1677704", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_19", "term": "(가칭)글로컬 ESG 교육원", "tag": "전남광주 시책", "definition": "국내외 기관과 협력하여 국제교류, ESG(환경보호·사회적 기여·거버넌스) 연수·체험관 운영, 지역 기반 탐구교육을 지원하는 ESG 교육 거점이다. 학교협동조합 및 사회연대경제 순환 생태계와 연결된다.", "articles": [{"id": "a_19", "title": "전남광주교육청, 글로컬 ESG 교육원 건립 추진 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261019142000054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_20", "term": "기초학력 결손 & 학습지원대상학생", "tag": "평가원", "definition": "일상생활과 꿈·끼 발휘에 필요한 최소한의 학습 능력 결손에 대응하기 위해 학년 초 진단검사·심리검사·교사 관찰·학부모 상담을 종합해 학습지원대상학생을 선정하고 지원한다. 2025 국가수준 학업성취도 기준 중3 수학 1수준 14.9%, 고2 국어 1수준 10.4%다.", "articles": [{"id": "a_20", "title": "교육부 2026년 새 학기 교육정보 (국가기초학력지원포털 개통)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105596&lev=0", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_21", "term": "기초학력 보장 3단계 안전망", "tag": "평가원", "definition": "수업 내(국가 기초학력 지원포털·1수업 2교사제) → 학교 내(두드림 학교·다중지원팀) → 학교 밖(학습 종합 클리닉 센터·학습코치단 방문 지원)의 3단계 다중 학습 안전망이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_22", "term": "기초학력선도학교 · 기초학력향상학교 · 두드림학교", "tag": "전남광주 시책", "definition": "기초학력선도학교는 기초학력전담교(강)사·학습튜터 협력수업 및 개별화 지원 모델을 개발하며, 기초학력향상학교(전남)·두드림학교(광주)는 단위학교 맞춤형 기초학력 보장 프로그램을 운영한다. 난독·경계선 지능 통합 진단·지원과 연계된다.", "articles": [{"id": "a_22", "title": "전남, 정규교사의 책임지도 기초학력전담교사제 (교육희망)", "url": "https://m.news.eduhope.net/a.html?uid=25561&sc=sc78", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_23", "term": "깊이 있는 수업 & 학생 참여·활동 중심 수업", "tag": "평가원", "definition": "교과 간 연계·통합, 삶과 연계한 학습, 학습 과정에 대한 성찰을 통해 문제해결 역량을 기르는 수업이다. 협동(모둠)·실험·프로젝트·토의·토론·거꾸로 수업이 대표적이며, 모둠 활동 시 무임승차 방지를 위해 개별 책무성과 역할 부여가 필요하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_24", "term": "꿈키움캠퍼스 (고교-대학교 연계 공동교육과정)", "tag": "전남광주 시책", "definition": "고교·대학교·지역 기관이 연계해 고등학교에서 개설하기 어려운 전문교과를 방학 중 운영하는 공동교육과정이다. 전남온라인학교·빛고을온학교 기능 강화와 맞물려 소규모학교 학생의 과목 선택권을 확대한다.", "articles": [{"id": "a_24", "title": "전남교육청, 온라인공동교육과정·꿈키움캠퍼스 수강신청 시작", "url": "https://www.jngjedu.kr/news/articleView.html?idxno=114783", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_25", "term": "노동 인권 교육", "tag": "평가원", "definition": "청소년 임금체불·플랫폼 노동 사각지대 증가에 대응해 안전하게 일할 권리·임금 권리·근로기준법을 교육한다. 노동인권 침해 사례 토론, 직업계고 노동인권과 산업안전보건 교과서 연계, 현장실습생 사전교육 의무화와 연결한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_26", "term": "농어촌 지역 교원 & 고교학점제 대응", "tag": "평가원", "definition": "농어촌 교원에게는 소명의식과 유연한 태도가 요구되며, 자연환경 체험 학습장화·소규모 맞춤형 교육이 강점이다. 과목 개설 격차는 공동 교육과정·온라인 학교·지역 거점 대학 연계로 해결한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_27", "term": "느린학습자 지원 (경계선 지능·난독·난산)", "tag": "평가원", "definition": "IQ 71~84의 경계선 지능(전체 약 13.6% 추정)과 난독·난산 등 특수요인 학생을 조기 발견→심층 진단·치료 연계→두드림 학교·학생맞춤통합지원팀으로 지원한다. 낙인 우려 학부모를 신뢰 기반 상담으로 설득하는 태도가 중요하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_28", "term": "다모다 (수업 아카이브)", "tag": "전남광주 시책", "definition": "수업 관련 콘텐츠 제작 및 공유를 통해 교원의 전문성을 신장하고 수업 공유 문화를 확산하기 위한 전남광주 공식 수업 플랫폼이다. 좋은수업실천연구제(전남), 수업성장 인증제(광주), K-교육특별시 수업나눔페스타와 연계된다.", "articles": [{"id": "a_28", "title": "다모다 수업 공유 플랫폼 (공식)", "url": "https://damoda.jge.go.kr", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_29", "term": "도박 중독 예방 교육", "tag": "평가원", "definition": "청소년 도박 저연령화에 대응해 2026년부터 초·중·고 도박 예방교육이 연 2회 이상 의무화되었다. 가정 연계(가정통신문·학부모 연수) 및 도박문제예방치유원(1336) 협력을 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_30", "term": "독도 교육", "tag": "평가원", "definition": "일본 교과서 영유권 주장 등 이슈에 감정적 대응보다 역사적·지리적·국제법적 근거로 설명하는 교육이다. 10월 25일 독도의 날 역사 골든벨, 온라인 메타버스 독도 체험관 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_31", "term": "독서 교육 (문해력 교육 활성화 방안)", "tag": "평가원", "definition": "숏폼 확산에 따른 깊이 읽기·문해력 약화를 해소해 모든 학생을 주도적 독자로 기르는 정책이다. 매일 아침 10분 함께 책 읽기 운동, 독서교육 집중학년(초3·4, 중1, 고1), 독서로 AI 도서 검색, 교과 연계 독서를 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_32", "term": "디지털·AI 리터러시 & 디지털 시민성 교육", "tag": "평가원", "definition": "정보·AI 답변의 비판적 이해와 검증(팩트체크·교차검증·프롬프트 설계), 디지털 윤리·보안·디지털 웰빙(기기 사용 자기조절)을 포함한다. 청소년 SNS 및 생성형 AI 규제 vs 허용+교육 논점에 대한 입장을 정리해 둔다.", "articles": [{"id": "a_32a", "title": "교육분야 인공지능 윤리원칙(2026) 시안 발표 (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108103&lev=0&m=020402&opType=N&page=1&s=moe&ref=thedeframe.com", "addedBy": "기본자료"}, {"id": "a_32b", "title": "교육분야 인공지능 윤리원칙 개정안 시안 발표 (KDI)", "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=291471", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_33", "term": "마을 교육공동체", "tag": "평가원", "definition": "마을의 인적·물적 자원을 활용해 지역주민 및 지역 학교 학생들의 학습을 함께 고민하고 실천하는 공동체다. 학교 밖 지역 인프라를 활용한 교육과정 재구성 근거로 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_34", "term": "마약 예방 교육", "tag": "평가원", "definition": "10대 마약 단속 인원 증가 추세에 대응해 도파민 과다 분비·내성·금단 현상 등 위험성을 안내한다. 교육과정 연계 캠페인·가정 연계 및 한국마약퇴치운동본부(1393) 협력을 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_35", "term": "문화 예술 교육", "tag": "평가원", "definition": "협력 창작을 통한 정서·감성 함양을 목표로 하며 전문 지도 인력 및 교사 역량 부족이 과제다. 학교 오케스트라 활동 및 교과별 문화예술 요소 추출·재구성을 구체 방안으로 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_36", "term": "민주 시민 교육 & 학교 민주주의", "tag": "평가원", "definition": "2022 개정 교육과정 기준 비판적 사고로 공동체 문제를 상호 연대해 해결하도록 지원하는 교육이다. 논쟁형 토의·토론 수업, 학교 운영에 학생 대표 참석, 학생회 소통 공간 구성, 토론 원칙 준수로 실천한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_37", "term": "방과후학교 & EBS 화상튜터링", "tag": "평가원", "definition": "방과후학교는 정규 수업 외 수요조사 기반으로 운영하며 선행학습 및 성적 우수반 운영 금지가 원칙이다. EBS 화상튜터링은 중1~고3 대상 무료 영어·수학 1:1(대학생)·소그룹(교사) 멘토링 프로그램이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_38", "term": "북한배경학생(탈북학생) 교육", "tag": "평가원", "definition": "교육부 공식 용어는 북한배경학생(전국 2,915명)이다. 편견 배제·래포 형성을 바탕으로 또래 도우미, 수용적 분위기 조성, 대학생 멘토링, 북한배경학생교육지원센터(hub4u.or.kr) 연계를 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_39", "term": "비폭력 대화 기법 & 나-전달법(I-message)", "tag": "평가원", "definition": "교사의 권위를 내려놓고 사실/관찰 → 느낌(나-전달법) → 욕구(바람) → 부탁 순서로 감정을 차분히 전달해 학생이 방어 없이 수용하도록 돕는 대화법이다. 생활지도·갈등 중재·학부모 상담 전반에 적용 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_40", "term": "상담 활동 (학생·학부모 상담)", "tag": "평가원", "definition": "학생 상담은 주체·주의사항·단계·기법을 갖춰 진행하며, 학부모 상담은 불안한 마음·객관적 상태 확인 욕구·인정받고 싶은 마음에 먼저 공감하는 것이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_41", "term": "생태 환경 교육 (생태 전환 교육)", "tag": "평가원", "definition": "기후 위기에 대응해 인간과 환경의 상호의존성을 이해하는 생태 시민을 육성하고 실천 능력을 기르는 교육이다. 학교 텃밭·에너지 지킴이·쓰레기 없는 날·재활용 바자회·우리 고장 생태지도 제작으로 구체화한다.", "articles": [{"id": "a_41", "title": "학교 태양광, 탄소중립과 생태전환교육을 잇다 햇빛이음학교 (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&lev=0&statusYN=W&s=moe&m=020402&opType=N&boardSeq=105428", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_42", "term": "서·논술형 평가 단계별 확대 & AI 평가 지원 시스템", "tag": "공통", "definition": "정답 고르기를 넘어 사고력·문제해결력·표현력 등 생각하는 과정을 평가하고 질문·토론 수업을 유도하기 위한 확대 정책이다. 전남광주는 역점과제 3(선도학교 100교·실습형 연수·AI 서·논술형 평가 지원 시스템)으로 추진하며, 채점 공정성·오류 책임·민원 부담 등 쟁점을 함께 고려한다.", "articles": [{"id": "a_42a", "title": "전남광주, AI 부정 대응해 서·논술형 평가 전환 속도 낸다 (한겨레)", "url": "https://www.hani.co.kr/arti/area/honam/1289016.html", "addedBy": "기본자료"}, {"id": "a_42b", "title": "정답 맞히기 넘어 생각을 평가한다…전남광주교육청 서·논술형 전환", "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000086361", "addedBy": "기본자료"}, {"id": "a_42c", "title": "AI기반 서·논술형 평가, 학교교육의 존재 이유를 물어야 (한국교육신문)", "url": "https://www.hangyo.com/news/article.html?no=107659", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_43", "term": "성평등 교육 & 딥페이크 범죄 예방 교육", "tag": "평가원", "definition": "AI 윤리·인성 교육 부재에서 비롯되는 딥페이크 성범죄를 예방하기 위해 특별 교육 주간, 캠페인, 가정통신문, AI·디지털 윤리 교육 및 신고처(디지털 성범죄 1377 / 사이버 범죄 112) 안내를 실시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_44", "term": "세계 시민 교육(GCED)", "tag": "평가원", "definition": "글로컬·초연결 시대에 전 지구적 문제 해결 능력을 기르는 교육으로 차이 인정·다양성 존중·평화 감수성이 핵심 역량이다. NGO 봉사 참여, 학교 자율교육과정, 유네스코 GCED·SDGs와 연계한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_45", "term": "수업 중 문제 상황 대처 & 집중 유도", "tag": "평가원", "definition": "수업 방해 학생은 수업 후 조용한 공간에서 성찰지 작성 → 자기 성찰 → 재발 방지 약속 → 면담 기록 보관 순으로 지도한다. 학업 윤리 교육, 평가규정 처리, 수업 구조 개선과 원인 상담을 병행한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_46", "term": "아동 학대 신고 의무", "tag": "평가원", "definition": "교사는 보호자·학생 동의 없이 발견 즉시 112에 신고해야 하는 신고 의무자다(미신고 시 1,000만 원 이하 과태료, 보호자 가해 시 미통보). 징후 확인 → 안전·증거 확보 → 관리자 보고 → 112 신고 → 교육지원청 보고 → 사후 지원 순으로 조치한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_47", "term": "안전 교육 & 현장체험학습 안전", "tag": "평가원", "definition": "안전한 학교는 안전 교육(지식·실천 태도)과 안전 관리(위험 행동 규제·시설 점검)의 양축으로 구축한다. 현장체험학습은 사전 안전교육·이동 수단 점검·소규모 조 편성 및 조장 안전 역할 부여로 예방한다.", "articles": [{"id": "a_47", "title": "광주광역시교육청, 교사 안심·학생 안전 현장체험학습 종합지원대책", "url": "https://www.paxetv.com/news/articleView.html?idxno=238404", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_48", "term": "에듀테크 & 스마트기기 사용 제한 법령", "tag": "평가원", "definition": "구글 클래스룸·패들릿·카훗·캔바 등 에듀테크 도구는 즉각적 피드백과 개별 맞춤 교육이 장점이다. 2026.03.01 시행 초·중등교육법 개정안에 따라 수업 중 스마트기기 사용은 원칙적 금지(교육 목적 예외)되며 학칙으로 소지 제한이 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_49", "term": "원격 수업 (온라인 수업)", "tag": "평가원", "definition": "실시간 쌍방향 수업(ZOOM·Meet 등)과 콘텐츠 제공 수업(녹화 강의+과제·피드백)으로 나뉜다. 학습 결손·교육 격차 예방 및 학생 집중 유도·피드백 강화 전략이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_50", "term": "이주배경학생 (다문화학생) 교육", "tag": "공통", "definition": "법률 용어가 이주배경학생으로 교체되었으며 상호 문화 교육과 다문화 감수성을 바탕으로 학업(KSL 한국어)·적응·정체성(이중언어 강점화) 3측면으로 지원한다. 전남광주는 통합 조례와 선도학교(72교)를 운영한다.", "articles": [{"id": "a_50", "title": "전남광주통합특별시교육청 다문화교육 활성화 및 이주배경학생 지원 조례", "url": "https://law.go.kr/ordinInfoP.do?ordinSeq=2184139&gubun=KLAW", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_51", "term": "인터넷·스마트폰 과의존 예방", "tag": "평가원", "definition": "청소년(10~19세) 과의존 위험군 비율이 43%에 달하며, 자율 규칙 제정·가정 연계·전문 상담센터 협력으로 예방하고 자기조절력을 기른다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_52", "term": "인성·감성 교육", "tag": "평가원", "definition": "인성교육진흥법 제1조에 근거해 공교육에서 공동체 역량과 인성을 기르는 교육으로, 교과 교육과정 연계(토론 수업 등)와 회복적 생활교육을 주요 실천 방안으로 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_53", "term": "자유학기제 & 진로연계학기", "tag": "평가원", "definition": "2025년부터 중1 1학기 자유학기제(지필고사 없음·주제 선택 및 진로 탐색 2영역 중심)로 전환되었으며, 중3 2학기에는 진로 탐색 활동을 집중 편성한 진로연계학기(시험 정상 실시)가 운영된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_54", "term": "작은학교 특성화교육 운영학교 (쇼케이스)", "tag": "전남광주 시책", "definition": "작은학교만의 차별화된 교육활동과 지속·심화형 프로젝트를 운영하고 학습 결과물을 작은학교 쇼케이스·영화제로 공유해 찾아오고 머무르는 작은학교 성장모델을 구축하는 사업이다.", "articles": [{"id": "a_54", "title": "전남광주교육청, 작은학교 16곳 특성화교육 경쟁력 공개 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=258621", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_55", "term": "전남광주교육과정", "tag": "전남광주 시책", "definition": "국가교육과정(2022 개정)을 바탕으로 전남광주의 지역 특성과 학생의 교육적 필요를 반영해 개정한 교육과정이다. 학교 설계 컨설팅·역량 중심 연구회(초 23팀)·모니터링단을 통해 현장 안착을 지원한다.", "articles": [{"id": "a_55", "title": "2027년 전남광주교육 역점과제 '배움·수업에 집중' (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261202154200054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_56", "term": "(가칭)전남광주교육과정개발평가원", "tag": "전남광주 시책", "definition": "교육과정-수업-평가-대입 진학을 일원화하는 전문기관으로, 지역 자율 교육과정 연구·개발·운영, 서·논술형 평가 체제 구축·실행, 지역책임 대입전형 추진 및 데이터 기반 맞춤형 대입·진학 지원을 담당한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_57", "term": "전남광주 의(義) 교육 · (가칭)K-민주주의 전당", "tag": "전남광주 시책", "definition": "민주·평화·인권 정신과 의로운 역사적 전통을 계승(여순10·19 및 제주4·3 평화·인권 연대, 학생독립운동가 명예졸업장 추서 등)하며, AI·디지털 기술을 접목한 민주주의·헌법 체험 공간인 K-민주주의 전당 건립을 추진한다.", "articles": [{"id": "a_57", "title": "교육감 'K-민주주의 교육' 비전 선포…4대 과제 발표 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=257491", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_58", "term": "전남광주학생교육기본수당", "tag": "전남광주 시책", "definition": "전남학생교육수당(초 연 120만원·중고 연 60만원)과 광주 학생교육비 꿈드리미(중 연 60만원·고 연 100만원 바우처)의 통합 기준·조례·지급관리시스템을 마련하는 보편적 교육복지 정책이다.", "articles": [{"id": "a_58", "title": "전남광주교육청, 학생교육수당 사용 관리 강화 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20260810098800054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_59", "term": "제2회 대한민국 글로컬 미래교육박람회", "tag": "전남광주 시책", "definition": "전남광주 전역을 교육 공간화해 민·관·산·학 선순환 지역 교육생태계와 공생 발전 모델을 세계에 확산하는 국제 지역교육 브랜드다. 2027년 준비단·설계 추진 후 2028년 개최가 목표다.", "articles": [{"id": "a_59", "title": "전남교육청 '대한민국 글로컬 미래교육 작은 박람회' 개최 (KBC광주방송)", "url": "https://news.ikbc.co.kr/article/view/kbc202511170026", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_60", "term": "진로 교육 & 교과 통합 진로 교육", "tag": "평가원", "definition": "교과 단원 속 관련 직업·진로와 연계하고 학기말 학교 자율과정을 활용하며, 대학생 학과별 멘토링·대학 및 기업 연계 진로체험·지역 진로 박람회와 연결해 자기주도적 진로 탐색을 돕는다.", "articles": [{"id": "a_60", "title": "교육부 학교 창업교육 지원 방안 발표", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108055&lev=0&m=020402&s=moe", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_61", "term": "창의·융합 교육 (STEAM & 메이커 교육)", "tag": "평가원", "definition": "STEAM은 과학기술 기반으로 과학·기술·공학·예술·수학을 융합해 흥미를 높이는 수업이며, 메이커 교육은 기획→제작→완성과 실패→수정→재도전으로 회복탄력성·문제해결력을 기르는 프로젝트 교육이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_62", "term": "창의적 체험 활동 (창체)", "tag": "평가원", "definition": "교과 이외의 정규 교육과정 활동으로 2022 개정 교육과정부터는 봉사가 동아리에 흡수되어 자율·동아리·진로 활동 3영역으로 구성된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_63", "term": "통합 교육 (특수교육대상자)", "tag": "평가원", "definition": "특수교육대상자가 일반학급·특수학급·특수학교 중 선택·배치되어 함께 배우는 교육으로, 개별 특성에 맞춘 교육적 배려와 수용적 학급 분위기 조성, 특수교사와의 협력이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_64", "term": "평가원 출제 특성 및 빈출 문항 유형 3가지", "tag": "평가원", "definition": "4대 주제(학생 지도·문제 상황 및 갈등 해결·교사 역량과 노력·교직관/교육관 선택) 안에서 ①단순 의견·방안 제시 ②원인-해결책(또는 자질-노력) 짝짓기 ③A vs B 선택·유의점 제시 유형으로 반복 출제된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_65", "term": "평화·통일 교육 (공통 방향)", "tag": "평가원", "definition": "평화의식·평화통일 실현 의지·민주시민의식 함양을 목표로 하며, 북한을 [경계의 대상]+[협력의 대상]으로 균형 인식시키고 통일 리더 캠프·찾아가는 학교 통일 교육 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_66", "term": "학교 공간 재구조화 사업 (구, 그린 스마트 스쿨)", "tag": "평가원", "definition": "2024년 명칭 변경 후 5개년(2024~2028) 계획으로 추진 중이며, 노후 학교를 친환경·디지털 기반 온·오프라인 융합 첨단 학교로 전환한다.", "articles": [{"id": "a_66", "title": "학교 공간 재구조화 사업 공식 사이트", "url": "https://www.schoolredesign.kr/", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_67", "term": "학교 내 대안 교실 & Wee 프로젝트", "tag": "평가원", "definition": "학교 내 대안 교실은 부적응 학생에게 소질·적성 맞춤형 체험 교육을 제공한다. Wee 프로젝트는 단위학교 위클래스→교육지원청 위센터→병원형·가정형 위센터 연계망으로 작동한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_68", "term": "학교 자율 과정 / 시간 / 과제", "tag": "평가원", "definition": "학교 자율 과정은 시수 20% 범위 내에서 교과융합·프로젝트·마을연계 등을 설계하고, 중학교 학교 자율 시간은 학기별 33~34시간 자율 과목을 개설한다. 학교 자율 과제는 구성원이 스스로 학교 문제를 진단해 수립한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_69", "term": "학교 체육 활성화 (4대 핵심 과제)", "tag": "평가원", "definition": "①학교 단위 체육 확대 ②학생 맞춤형 체력 향상(건강체력 진단·체력교실) ③체육 일상화·인프라 확충(365+ 체육온활동) ④온동네 초등돌봄·교육(늘봄학교) 체육 강화가 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_70", "term": "학교 통합 지원 센터 & 교원 업무 경감", "tag": "평가원", "definition": "교사가 수업·생활지도에 전념할 수 있도록 행정업무를 교육지원청 단위로 이관하는 체계로, 학교 공통 업무(학폭·강사 인력풀·방과후 지원·교권 보호 등)를 맡는다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_71", "term": "학교 폭력 사안 처리 체계 (학폭위·학교폭력제로센터)", "tag": "평가원", "definition": "교육지원청 학교폭력대책 심의위원회 및 학교폭력제로센터(전담조사관·피해학생 지원·관계 개선)로 이관되었으며, 학교 전담기구는 사안 접수·초기 대응·자체해결 여부 판단·관계회복 지도를 담당한다.", "articles": [{"id": "a_71a", "title": "경미한 학교폭력 교육적 해결 강화 (대한민국 정책브리핑)", "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978422", "addedBy": "기본자료"}, {"id": "a_71b", "title": "제5차 학교폭력 예방 및 대책 기본계획(2025~2029) (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&lev=0&statusYN=W&s=moe&m=020201&opType=N&boardSeq=103465", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_72", "term": "학생 마음건강 지원 & 사회정서교육(SEL)", "tag": "평가원", "definition": "정서·행동 특성검사, 마음 EASY 검사, 위클래스·전문상담인력 확충, 학생 마음바우처로 대응하며, 사회정서교육(SEL) 5대 역량(자기이해·감정조절·사회적 인식·관계 기술·책임 있는 의사결정)을 학급 전체 일상 루틴으로 운영한다.", "articles": [{"id": "a_72", "title": "교육부 2026학년도 사회정서교육 맞춤형 현장 지원", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105221&lev=0&m=020", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_73", "term": "학생 맞춤 통합 지원법 (학맞통)", "tag": "공통", "definition": "2026.3.1 시행 법률로 복합 위기 학생을 통합지원팀이 역할 분담해 지원한다. 보호자가 정당한 사유 없이 치료·상담 권고를 3회 이상 거부 시 전문가 의견·심의를 거쳐 긴급 지원할 수 있으며, 전남광주는 통합지원센터·맞춤형 통합사례회의를 운영한다.", "articles": [{"id": "a_73", "title": "교육부 2026 학생맞춤통합지원 Q&A", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105592&lev=0&opType=N&page=8&s=moe&utm_source=chatgpt.com", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_74", "term": "학생 인권 조례 (상생 흐름)", "tag": "평가원", "definition": "학교 교육과정에서 학생의 인권이 보장되도록 시·도의회가 시행하는 조례다. 최근 존폐 대립을 넘어 학생 인권과 교권의 상호 존중·상생 방향으로 논의가 이어지고 있다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_75", "term": "학업 중단 숙려제", "tag": "평가원", "definition": "학업 중단 징후 시 상담→원인별 지원→대안 교실 제공 후에도 지속되면 의무 안내하는 제도로, 최소 2주~최대 7주 동안 Wee센터·복지센터 상담을 거쳐 출석 인정 결석 처리한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_76", "term": "햇빛이음학교", "tag": "전남광주 시책", "definition": "학교 유휴공간에 태양광발전설비를 설치해 전기요금을 줄이고 생태전환교육과 연계해 학생의 탄소중립 실천역량을 기르는 신규 사업이다(2027년 49교·5개년 추진 예정 256교).", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_77", "term": "헌법 교육", "tag": "평가원", "definition": "민주주의의 근본 원리와 법치주의 원리를 이해시키는 교육으로, 생활 속 헌법 찾기 캠페인, 헌법재판소·국회 연계 체험, 학급 자치 모의 헌법재판·국회식 토론 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_78", "term": "혐오표현 대응 교육", "tag": "평가원", "definition": "반대(의견 주장)와 혐오(특정 집단 존재 부정)를 명확히 구분해 가르치며, 즉시 개입(침묵=묵인), 미디어 리터러시(밈·은어 출처 추적), 피해 관점 체험, 학급 언어 규칙 제정으로 지도한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_79", "term": "회복적 생활교육", "tag": "평가원", "definition": "응보적 처벌 대신 관계 회복과 평화로운 공동체 형성을 지향하는 3단계 모델이다. 1단계 평소 서클, 2단계 가벼운 갈등(회복적 질문·문제해결 서클), 3단계 심각한 갈등(사전·본·사후 서클)으로 운영하며 토킹 스틱으로 균등한 발언권을 보장한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_80", "term": "휴(休)프로젝트 (휴퀴즈 온 더 스쿨)", "tag": "전남광주 시책", "definition": "초·중학생의 지능정보서비스 역기능 예방·치유를 위해 체험형 미디어 사용조절 프로그램(휴퀴즈 온 더 스쿨), 심화 상담, 치유캠프 등을 운영하는 프로젝트다.", "articles": [{"id": "a_80", "title": "광주시교육청, 지역 초·중학교 대상 '휴(休) 퀴즈 온 더 스쿨!' 운영", "url": "https://www.kjilbo.co.kr/news/articleView.html?idxno=105476", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_81", "term": "2022 개정 교육과정", "tag": "평가원", "definition": "비전은 포용성과 창의성을 가진 주도적인 사람이며, 4대 추진 방향은 개별성·다양성, 분권화·자율화, 공공성·책무성, 디지털 기반 교육이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_82", "term": "2030교실", "tag": "전남광주 시책", "definition": "주도성과 다양성을 품은 맞춤형 수업 연구 문화 조성과 수업 나눔으로 전남광주의 수업 대전환을 이끄는 교실이다(2027년 신규 조성·전환 200실, 계속 지원 251실, 2030수업교사 200명·연구회 200팀).", "articles": [{"id": "a_82", "title": "지역과 세계가 공생하는 글로컬 전남교육", "url": "https://www.newsjn.kr/news/articleView.html?idxno=1302", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_83", "term": "6대 교육 국정과제 (번외 참고)", "tag": "평가원", "definition": "국정과제 55(지역 거점국립대 육성·교육특구), 99(AI·STEAM·독서), 100(시민·헌법·생태·역사·체육), 101(통합·특수교육·마음건강), 102(학교자치·교권·정치기본권)의 정책 흐름을 정리한 참고 항목이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_84", "term": "AI 디지털 교과서 (AIDT)", "tag": "평가원", "definition": "AI 튜터·보조교사·LMS 기능을 갖춘 도구이나 의무 교과서가 아닌 교육 자료 지위로 전환되었다. 활용 시 AI는 맞춤 학습 지원을, 교사는 인간적 연결·사회정서 학습 촉진·코칭을 맡는 HTHT(하이테크 하이터치)가 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_85", "term": "AI 프로그램 활용 교육(AI 코스웨어) & 생성형 AI", "tag": "평가원", "definition": "학습자 수준 진단→맞춤 콘텐츠 제공→과정 기록을 지원한다. 생성형 AI는 편향성·저작권·개인정보 문제에 유의하며 원리·윤리·비판적 수용·프롬프트 설계 교육 및 학교운영위원회 심의를 병행한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_86", "term": "IB 프로그램 (국제 바칼로레아)", "tag": "공통", "definition": "개념 이해·탐구·토론 수업과 서·논술형 평가 중심의 국제공인 프로그램(PYP·MYP·DP·CP)이다. 전남광주는 권역별 초·중·고 연계 체제 구축과 단계별 전환 지원(40교)·연구회(30팀)를 운영한다.", "articles": [{"id": "a_86", "title": "전남교육청, 호남권 최초 초·중·고 연계 IB 월드스쿨 운영 (조선에듀)", "url": "https://edu.chosun.com/m/edu_article.html?contid=2025122480131", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_87", "term": "J-스타트업 스쿨", "tag": "전남광주 시책", "definition": "국내외 전문가와 함께 AI·로봇·푸드·헬스·바이오·에너지 등 신산업 분야의 창업 아이템 개발·시제품 제작·경진대회에 참여하는 프로젝트형 창업체험교육(2027년 3기·동아리 50팀)이다.", "articles": [{"id": "a_87", "title": "전남광주교육청, AI·농수산업 연계 학생 창업교육 확대 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=258626", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_88", "term": "K-공유학교 (뉴턴스쿨 포함)", "tag": "전남광주 시책", "definition": "학교와 지역의 경계를 넘어 배움을 확장하는 교육 공유 플랫폼으로, 다양한 교육과정 선택권과 심화·보충·특성화 학습 기회(수학·과학형 뉴턴스쿨 포함)를 제공해 교육격차를 완화하는 하이브리드 학습 모델이다.", "articles": [], "notes": [], "updatedAt": ""}];
+    const DEFAULT_KEYWORDS = [{"id": "kw_01", "term": "고교학점제 & 최소 성취수준 보장지도", "tag": "평가원", "definition": "2022 개정 교육과정 기준 3년 최소 192학점(교과 174+창체 18)을 이수하는 제도다. 공통과목은 출석률 2/3 이상과 학업성취율 40% 이상, 선택과목은 출석률 2/3 이상이 이수 기준이며, 미이수 우려·발생 시 예방지도 및 최소 성취수준 보장지도(보충지도)를 거쳐 재이수·대체이수 기회를 제공한다.", "articles": [{"id": "a_01", "title": "교육부 > 2026년 고교학점제 안착을 위한 지원 대책", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105581&lev=0&m=020501", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_02", "term": "공동 교육과정 & 주문형 강좌", "tag": "평가원", "definition": "학생의 과목 선택권 보장을 위해 소수 희망 과목을 열어 정규 교육과정과 동일하게 평가·생기부에 기재하는 제도다. 공동 교육과정은 인근 학교·온라인 학교·대학과 협력 운영(본교생 비율 50% 이하)하며, 주문형 강좌는 단위학교 내에서 소수 학생을 위해 개설한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_03", "term": "과정 중심 평가", "tag": "평가원", "definition": "교육과정 성취기준에 기반해 교수·학습 과정에서 학생의 변화와 성장에 대한 피드백을 수시로 제공하며 과정과 결과를 모두 평가하는 방식이다. 수업 중 수행평가 원칙, 채점기준표(루브릭) 활용, 구체적·긍정적 피드백이 핵심이다.", "articles": [{"id": "a_03", "title": "'AI시대 교육 방향' 토론회서 한 목소리…대입제도 전반 개편해야 (한겨레)", "url": "https://www.hani.co.kr/arti/society/schooling/1292484.html", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_04", "term": "공생의 길(물길·숲길) 프로젝트 · 생태전환학교", "tag": "전남광주 시책", "definition": "학생이 주도적으로 내 고장의 자연환경을 이해하고 생태감수성과 생태시민 역량을 기르는 프로젝트다. 생태전환학교(광주 31교)·탄소중립 선도학교(전남 40교)는 기후변화와 환경재난에 대응해 교육과정 2시간 이상 의무화와 함께 지속가능한 삶을 위한 생태전환교육을 실천한다.", "articles": [{"id": "a_04", "title": "전남광주통합특별시교육청, 기후·에너지 연계 생태전환교육 강화", "url": "https://www.joongangenews.com/news/articleView.html?idxno=572306", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_05", "term": "교권 & 지역교권보호위원회(교보위)", "tag": "평가원", "definition": "교권은 교사가 전문성과 자율성을 존중받으며 교육할 권리로, 학생 인권·학부모 교육 참여권과 상호 보완 관계다. 침해 발생 시 교권보호 담당자→교감→학교장 신고→교육지원청 지역교권보호위원회(교보위) 접수 순으로 대응하며, 중대 침해 시 즉각 분리 및 심리치료 지원을 실시한다.", "articles": [{"id": "a_05", "title": "교육부 > 학교민원 대응 및 교육활동 보호 강화 방안", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?m=020501&s=moe&page=17&boardID=340&boardSeq=105582&lev=0&opType=N", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_06", "term": "교권 확립·학습권 보호 지침 & 학생 생활지도 고시", "tag": "평가원", "definition": "정당한 생활지도 기준 6가지(상담·조언·주의·훈육·훈계·보상)와 상담 원칙(비밀 누설 금지, 수업 외 시간 원칙, 폭언 등 발생 시 즉시 중단 가능)을 규정한다. 생활지도 불응 시 교육활동 침해 조치 및 징계 요청이 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_07", "term": "교사 소진(번아웃)", "tag": "평가원", "definition": "업무 과중·악성 민원·조직 내 갈등으로 정서적 고갈·성취감 저하·비인간화를 겪는 상태다. 관리자 업무 조정, 선배 상담, 교육청 치유 지원센터 심리 상담, 전문적 학습공동체 정서 지지 등으로 예방·회복한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_08", "term": "교사 정치 기본권", "tag": "평가원", "definition": "현행 헌법의 교원의 정치적 중립 규정과 정당 가입·선거 운동 등 제한 완화를 둘러싼 쟁점이다. 시민 기본권·교육 정책 참여 확대(찬성)와 교실 내 정치 편향·갈등 우려(반대)의 양면을 균형 있게 다룬다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_09", "term": "교수평기 일체화", "tag": "평가원", "definition": "교육과정(성취기준 재구성)→수업(삶과 연계·배움 중심)→평가(성장 중심·과정 중심)→기록(누가 기록)이 연속적·유기적으로 이어져야 한다는 원칙이다. 교사의 교육과정 문해력과 공교육 신뢰도 증진이 핵심 효과다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_10", "term": "교육 복지 & 교육 평등", "tag": "평가원", "definition": "취약계층 학생 지원 시 일회성 사업을 지양하고 단위학교 교육복지 네트워크를 통해 교육 격차 완화·양극화 해소를 지향하는 정책이다. 기회·내용 평등 및 소규모 학교 차등 지원과 연결해 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_11", "term": "교육 자원봉사", "tag": "평가원", "definition": "프로그램 지도교사 활동, 학생과 함께하는 사회 봉사활동 참여, 현장체험학습 보조, 급식실 배식 도우미 등 교사의 자발적 교육 봉사 활동을 뜻한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_12", "term": "교육 지산지소 · (가칭)미래전략산업인재원 · AI·반도체 인재 양성", "tag": "전남광주 시책", "definition": "지역의 역사·생태·첨단 산업 인프라를 배움의 자원으로 삼아 지역 인재를 양성·정주시키는 교육 지산지소(敎育 地産地消) 기반 역점과제다. 미래전략산업인재원 설립, 미래전략산업(반도체) 교육센터(미니팹 기반 공동실습), AI·반도체 산업 연계 교육특구 지정·운영을 추진한다.", "articles": [{"id": "a_12a", "title": "전남광주교육청, 반도체 인재양성 이끌 교원 전문성 강화", "url": "https://nuriilbo.com/news/article.html?no=965366", "addedBy": "기본자료"}, {"id": "a_12b", "title": "전남광주교육청, 미래전략산업인재원 설립 본격화", "url": "http://m.ibnews.or.kr/136517", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_13", "term": "교육활동보호센터 · 위기교실 케어샘 · 공존교실", "tag": "전남광주 시책", "definition": "역점과제 1(배움과 수업에 집중하는 현장 지원 강화)의 핵심 사업이다. 교육활동보호센터는 침해 예방 및 피해 교원 치유·회복을, 위기교실 케어샘은 교실 내 보조인력 긴급·한시 투입을, 공존교실은 수업 참여가 어려운 학생의 생활지도 지원을 담당한다.", "articles": [{"id": "a_13a", "title": "전남광주, 교육감 직속 교권보호 전담조직 신설 (한국교육신문)", "url": "https://www.hangyo.com/news/article.html?no=110506", "addedBy": "기본자료"}, {"id": "a_13b", "title": "전남광주교육청, 교원 교육활동 침해 '원스톱' 지원 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261221106400054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_14", "term": "교원의 전문성 신장 & 전문적 학습공동체(전학공)", "tag": "평가원", "definition": "개인 차원의 수업 성찰일지·수업 코칭·공개 수업·연수와 협력 차원의 전문적 학습공동체(전학공)로 전문성을 신장한다. 공유된 비전·자발성·협력 학습을 특징으로 하며, 일과 중 정기 전학공의 날 확보와 관리자 지지가 성공 조건이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_15", "term": "구상형 vs 즉답형 (평가원 진행 방식)", "tag": "평가원", "definition": "사전 구상실에서 준비하는 구상형과 면접실에서 바로 답하는 즉답형으로 구성된다. 평가원은 구상실에서 즉답형 상황이 먼저 제시되는 경우가 많아 빈출 질문을 미리 예측할 수 있으며, 시간이 부족하면 핵심 키워드 2~3문장이라도 시간 내 마무리해야 한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_16", "term": "권역별 학생마음치유센터", "tag": "전남광주 시책", "definition": "2027년 기본방향 및 표준 운영체계 마련을 추진하는 마음건강 통합 지원 거점이다. 정서·행동특성검사, 마음EASY검사, 위(Wee)센터 자문의·위(Wee)닥터, 학생 마음바우처, 병원치유형 대안교육 위탁교육기관과 연계한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_17", "term": "글로컬독서인문교육 · 전남광주독서인문학교", "tag": "전남광주 시책", "definition": "책으로 여는 아침, 청소년작가교실, 독서마라톤 등과 함께 운영되는 전남광주독서인문학교는 의(義), 문학·역사·철학·예술을 탐구·실천·성찰하며 명견만리(明見萬里, 세상을 보는 안목과 포용력)를 갖춘 사람을 기르는 학교다.", "articles": [{"id": "a_17", "title": "전남광주교육청, 한강 작품 속 광주·여순·제주 탐방", "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000095254", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_18", "term": "글로컬 여권(旅券) 프로젝트", "tag": "전남광주 시책", "definition": "모든 학생에게 학령기 중 최소 1회 이상 국제교류 기회를 보장하고 교육과정과 연계한 국제교류를 지원하는 2027년 신규 프로젝트다. 학생 국제교류(115교), 화상 기반 국제교류(160팀), 글로컬 문화이해교실(310팀)과 연계된다.", "articles": [{"id": "a_18", "title": "광주서부교육지원청, '글로벌 리더 다가치 세계 한 바퀴' 운영", "url": "https://www.kitvnews.co.kr/news/article.html?no=1677704", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_19", "term": "(가칭)글로컬 ESG 교육원", "tag": "전남광주 시책", "definition": "국내외 기관과 협력하여 국제교류, ESG(환경보호·사회적 기여·거버넌스) 연수·체험관 운영, 지역 기반 탐구교육을 지원하는 ESG 교육 거점이다. 학교협동조합 및 사회연대경제 순환 생태계와 연결된다.", "articles": [{"id": "a_19", "title": "전남광주교육청, 글로컬 ESG 교육원 건립 추진 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261019142000054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_20", "term": "기초학력 결손 & 학습지원대상학생", "tag": "평가원", "definition": "일상생활과 꿈·끼 발휘에 필요한 최소한의 학습 능력 결손에 대응하기 위해 학년 초 진단검사·심리검사·교사 관찰·학부모 상담을 종합해 학습지원대상학생을 선정하고 지원한다. 2025 국가수준 학업성취도 기준 중3 수학 1수준 14.9%, 고2 국어 1수준 10.4%다.", "articles": [{"id": "a_20", "title": "교육부 2026년 새 학기 교육정보 (국가기초학력지원포털 개통)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105596&lev=0", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_21", "term": "기초학력 보장 3단계 안전망", "tag": "평가원", "definition": "수업 내(국가 기초학력 지원포털·1수업 2교사제) → 학교 내(두드림 학교·다중지원팀) → 학교 밖(학습 종합 클리닉 센터·학습코치단 방문 지원)의 3단계 다중 학습 안전망이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_22", "term": "기초학력선도학교 · 기초학력향상학교 · 두드림학교", "tag": "전남광주 시책", "definition": "기초학력선도학교는 기초학력전담교(강)사·학습튜터 협력수업 및 개별화 지원 모델을 개발하며, 기초학력향상학교(전남)·두드림학교(광주)는 단위학교 맞춤형 기초학력 보장 프로그램을 운영한다. 난독·경계선 지능 통합 진단·지원과 연계된다.", "articles": [{"id": "a_22", "title": "전남, 정규교사의 책임지도 기초학력전담교사제 (교육희망)", "url": "https://m.news.eduhope.net/a.html?uid=25561&sc=sc78", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_23", "term": "깊이 있는 수업 & 학생 참여·활동 중심 수업", "tag": "평가원", "definition": "교과 간 연계·통합, 삶과 연계한 학습, 학습 과정에 대한 성찰을 통해 문제해결 역량을 기르는 수업이다. 협동(모둠)·실험·프로젝트·토의·토론·거꾸로 수업이 대표적이며, 모둠 활동 시 무임승차 방지를 위해 개별 책무성과 역할 부여가 필요하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_24", "term": "꿈키움캠퍼스 (고교-대학교 연계 공동교육과정)", "tag": "전남광주 시책", "definition": "고교·대학교·지역 기관이 연계해 고등학교에서 개설하기 어려운 전문교과를 방학 중 운영하는 공동교육과정이다. 전남온라인학교·빛고을온학교 기능 강화와 맞물려 소규모학교 학생의 과목 선택권을 확대한다.", "articles": [{"id": "a_24", "title": "전남교육청, 온라인공동교육과정·꿈키움캠퍼스 수강신청 시작", "url": "https://www.jngjedu.kr/news/articleView.html?idxno=114783", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_25", "term": "노동 인권 교육", "tag": "평가원", "definition": "청소년 임금체불·플랫폼 노동 사각지대 증가에 대응해 안전하게 일할 권리·임금 권리·근로기준법을 교육한다. 노동인권 침해 사례 토론, 직업계고 노동인권과 산업안전보건 교과서 연계, 현장실습생 사전교육 의무화와 연결한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_26", "term": "농어촌 지역 교원 & 고교학점제 대응", "tag": "평가원", "definition": "농어촌 교원에게는 소명의식과 유연한 태도가 요구되며, 자연환경 체험 학습장화·소규모 맞춤형 교육이 강점이다. 과목 개설 격차는 공동 교육과정·온라인 학교·지역 거점 대학 연계로 해결한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_27", "term": "느린학습자 지원 (경계선 지능·난독·난산)", "tag": "평가원", "definition": "IQ 71~84의 경계선 지능(전체 약 13.6% 추정)과 난독·난산 등 특수요인 학생을 조기 발견→심층 진단·치료 연계→두드림 학교·학생맞춤통합지원팀으로 지원한다. 낙인 우려 학부모를 신뢰 기반 상담으로 설득하는 태도가 중요하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_28", "term": "다모다 (수업 아카이브)", "tag": "전남광주 시책", "definition": "수업 관련 콘텐츠 제작 및 공유를 통해 교원의 전문성을 신장하고 수업 공유 문화를 확산하기 위한 전남광주 공식 수업 플랫폼이다. 좋은수업실천연구제(전남), 수업성장 인증제(광주), K-교육특별시 수업나눔페스타와 연계된다.", "articles": [{"id": "a_28", "title": "다모다 수업 공유 플랫폼 (공식)", "url": "https://damoda.jge.go.kr", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_29", "term": "도박 중독 예방 교육", "tag": "평가원", "definition": "청소년 도박 저연령화에 대응해 2026년부터 초·중·고 도박 예방교육이 연 2회 이상 의무화되었다. 가정 연계(가정통신문·학부모 연수) 및 도박문제예방치유원(1336) 협력을 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_30", "term": "독도 교육", "tag": "평가원", "definition": "일본 교과서 영유권 주장 등 이슈에 감정적 대응보다 역사적·지리적·국제법적 근거로 설명하는 교육이다. 10월 25일 독도의 날 역사 골든벨, 온라인 메타버스 독도 체험관 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_31", "term": "독서 교육 (문해력 교육 활성화 방안)", "tag": "평가원", "definition": "숏폼 확산에 따른 깊이 읽기·문해력 약화를 해소해 모든 학생을 주도적 독자로 기르는 정책이다. 매일 아침 10분 함께 책 읽기 운동, 독서교육 집중학년(초3·4, 중1, 고1), 독서로 AI 도서 검색, 교과 연계 독서를 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_32", "term": "디지털·AI 리터러시 & 디지털 시민성 교육", "tag": "평가원", "definition": "정보·AI 답변의 비판적 이해와 검증(팩트체크·교차검증·프롬프트 설계), 디지털 윤리·보안·디지털 웰빙(기기 사용 자기조절)을 포함한다. 청소년 SNS 및 생성형 AI 규제 vs 허용+교육 논점에 대한 입장을 정리해 둔다.", "articles": [{"id": "a_32a", "title": "교육분야 인공지능 윤리원칙(2026) 시안 발표 (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108103&lev=0&m=020402&opType=N&page=1&s=moe&ref=thedeframe.com", "addedBy": "기본자료"}, {"id": "a_32b", "title": "교육분야 인공지능 윤리원칙 개정안 시안 발표 (KDI)", "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=291471", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_33", "term": "마을 교육공동체", "tag": "평가원", "definition": "마을의 인적·물적 자원을 활용해 지역주민 및 지역 학교 학생들의 학습을 함께 고민하고 실천하는 공동체다. 학교 밖 지역 인프라를 활용한 교육과정 재구성 근거로 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_34", "term": "마약 예방 교육", "tag": "평가원", "definition": "10대 마약 단속 인원 증가 추세에 대응해 도파민 과다 분비·내성·금단 현상 등 위험성을 안내한다. 교육과정 연계 캠페인·가정 연계 및 한국마약퇴치운동본부(1393) 협력을 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_35", "term": "문화 예술 교육", "tag": "평가원", "definition": "협력 창작을 통한 정서·감성 함양을 목표로 하며 전문 지도 인력 및 교사 역량 부족이 과제다. 학교 오케스트라 활동 및 교과별 문화예술 요소 추출·재구성을 구체 방안으로 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_36", "term": "민주 시민 교육 & 학교 민주주의", "tag": "평가원", "definition": "2022 개정 교육과정 기준 비판적 사고로 공동체 문제를 상호 연대해 해결하도록 지원하는 교육이다. 논쟁형 토의·토론 수업, 학교 운영에 학생 대표 참석, 학생회 소통 공간 구성, 토론 원칙 준수로 실천한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_37", "term": "방과후학교 & EBS 화상튜터링", "tag": "평가원", "definition": "방과후학교는 정규 수업 외 수요조사 기반으로 운영하며 선행학습 및 성적 우수반 운영 금지가 원칙이다. EBS 화상튜터링은 중1~고3 대상 무료 영어·수학 1:1(대학생)·소그룹(교사) 멘토링 프로그램이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_38", "term": "북한배경학생(탈북학생) 교육", "tag": "평가원", "definition": "교육부 공식 용어는 북한배경학생(전국 2,915명)이다. 편견 배제·래포 형성을 바탕으로 또래 도우미, 수용적 분위기 조성, 대학생 멘토링, 북한배경학생교육지원센터(hub4u.or.kr) 연계를 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_39", "term": "비폭력 대화 기법 & 나-전달법(I-message)", "tag": "평가원", "definition": "교사의 권위를 내려놓고 사실/관찰 → 느낌(나-전달법) → 욕구(바람) → 부탁 순서로 감정을 차분히 전달해 학생이 방어 없이 수용하도록 돕는 대화법이다. 생활지도·갈등 중재·학부모 상담 전반에 적용 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_40", "term": "상담 활동 (학생·학부모 상담)", "tag": "평가원", "definition": "학생 상담은 주체·주의사항·단계·기법을 갖춰 진행하며, 학부모 상담은 불안한 마음·객관적 상태 확인 욕구·인정받고 싶은 마음에 먼저 공감하는 것이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_41", "term": "생태 환경 교육 (생태 전환 교육)", "tag": "평가원", "definition": "기후 위기에 대응해 인간과 환경의 상호의존성을 이해하는 생태 시민을 육성하고 실천 능력을 기르는 교육이다. 학교 텃밭·에너지 지킴이·쓰레기 없는 날·재활용 바자회·우리 고장 생태지도 제작으로 구체화한다.", "articles": [{"id": "a_41", "title": "학교 태양광, 탄소중립과 생태전환교육을 잇다 햇빛이음학교 (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&lev=0&statusYN=W&s=moe&m=020402&opType=N&boardSeq=105428", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_42", "term": "서·논술형 평가 단계별 확대 & AI 평가 지원 시스템", "tag": "공통", "definition": "정답 고르기를 넘어 사고력·문제해결력·표현력 등 생각하는 과정을 평가하고 질문·토론 수업을 유도하기 위한 확대 정책이다. 전남광주는 역점과제 3(선도학교 100교·실습형 연수·AI 서·논술형 평가 지원 시스템)으로 추진하며, 채점 공정성·오류 책임·민원 부담 등 쟁점을 함께 고려한다.", "articles": [{"id": "a_42a", "title": "전남광주, AI 부정 대응해 서·논술형 평가 전환 속도 낸다 (한겨레)", "url": "https://www.hani.co.kr/arti/area/honam/1289016.html", "addedBy": "기본자료"}, {"id": "a_42b", "title": "정답 맞히기 넘어 생각을 평가한다…전남광주교육청 서·논술형 전환", "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000086361", "addedBy": "기본자료"}, {"id": "a_42c", "title": "AI기반 서·논술형 평가, 학교교육의 존재 이유를 물어야 (한국교육신문)", "url": "https://www.hangyo.com/news/article.html?no=107659", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_43", "term": "성평등 교육 & 딥페이크 범죄 예방 교육", "tag": "평가원", "definition": "AI 윤리·인성 교육 부재에서 비롯되는 딥페이크 성범죄를 예방하기 위해 특별 교육 주간, 캠페인, 가정통신문, AI·디지털 윤리 교육 및 신고처(디지털 성범죄 1377 / 사이버 범죄 112) 안내를 실시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_44", "term": "세계 시민 교육(GCED)", "tag": "평가원", "definition": "글로컬·초연결 시대에 전 지구적 문제 해결 능력을 기르는 교육으로 차이 인정·다양성 존중·평화 감수성이 핵심 역량이다. NGO 봉사 참여, 학교 자율교육과정, 유네스코 GCED·SDGs와 연계한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_45", "term": "수업 중 문제 상황 대처 & 집중 유도", "tag": "평가원", "definition": "수업 방해 학생은 수업 후 조용한 공간에서 성찰지 작성 → 자기 성찰 → 재발 방지 약속 → 면담 기록 보관 순으로 지도한다. 학업 윤리 교육, 평가규정 처리, 수업 구조 개선과 원인 상담을 병행한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_46", "term": "아동 학대 신고 의무", "tag": "평가원", "definition": "교사는 보호자·학생 동의 없이 발견 즉시 112에 신고해야 하는 신고 의무자다(미신고 시 1,000만 원 이하 과태료, 보호자 가해 시 미통보). 징후 확인 → 안전·증거 확보 → 관리자 보고 → 112 신고 → 교육지원청 보고 → 사후 지원 순으로 조치한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_47", "term": "안전 교육 & 현장체험학습 안전", "tag": "평가원", "definition": "안전한 학교는 안전 교육(지식·실천 태도)과 안전 관리(위험 행동 규제·시설 점검)의 양축으로 구축한다. 현장체험학습은 사전 안전교육·이동 수단 점검·소규모 조 편성 및 조장 안전 역할 부여로 예방한다.", "articles": [{"id": "a_47", "title": "광주광역시교육청, 교사 안심·학생 안전 현장체험학습 종합지원대책", "url": "https://www.paxetv.com/news/articleView.html?idxno=238404", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_48", "term": "에듀테크 & 스마트기기 사용 제한 법령", "tag": "평가원", "definition": "구글 클래스룸·패들릿·카훗·캔바 등 에듀테크 도구는 즉각적 피드백과 개별 맞춤 교육이 장점이다. 2026.03.01 시행 초·중등교육법 개정안에 따라 수업 중 스마트기기 사용은 원칙적 금지(교육 목적 예외)되며 학칙으로 소지 제한이 가능하다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_49", "term": "원격 수업 (온라인 수업)", "tag": "평가원", "definition": "실시간 쌍방향 수업(ZOOM·Meet 등)과 콘텐츠 제공 수업(녹화 강의+과제·피드백)으로 나뉜다. 학습 결손·교육 격차 예방 및 학생 집중 유도·피드백 강화 전략이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_50", "term": "이주배경학생 (다문화학생) 교육", "tag": "공통", "definition": "법률 용어가 이주배경학생으로 교체되었으며 상호 문화 교육과 다문화 감수성을 바탕으로 학업(KSL 한국어)·적응·정체성(이중언어 강점화) 3측면으로 지원한다. 전남광주는 통합 조례와 선도학교(72교)를 운영한다.", "articles": [{"id": "a_50", "title": "전남광주통합특별시교육청 다문화교육 활성화 및 이주배경학생 지원 조례", "url": "https://law.go.kr/ordinInfoP.do?ordinSeq=2184139&gubun=KLAW", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_51", "term": "인터넷·스마트폰 과의존 예방", "tag": "평가원", "definition": "청소년(10~19세) 과의존 위험군 비율이 43%에 달하며, 자율 규칙 제정·가정 연계·전문 상담센터 협력으로 예방하고 자기조절력을 기른다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_52", "term": "인성·감성 교육", "tag": "평가원", "definition": "인성교육진흥법 제1조에 근거해 공교육에서 공동체 역량과 인성을 기르는 교육으로, 교과 교육과정 연계(토론 수업 등)와 회복적 생활교육을 주요 실천 방안으로 제시한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_53", "term": "자유학기제 & 진로연계학기", "tag": "평가원", "definition": "2025년부터 중1 1학기 자유학기제(지필고사 없음·주제 선택 및 진로 탐색 2영역 중심)로 전환되었으며, 중3 2학기에는 진로 탐색 활동을 집중 편성한 진로연계학기(시험 정상 실시)가 운영된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_54", "term": "작은학교 특성화교육 운영학교 (쇼케이스)", "tag": "전남광주 시책", "definition": "작은학교만의 차별화된 교육활동과 지속·심화형 프로젝트를 운영하고 학습 결과물을 작은학교 쇼케이스·영화제로 공유해 찾아오고 머무르는 작은학교 성장모델을 구축하는 사업이다.", "articles": [{"id": "a_54", "title": "전남광주교육청, 작은학교 16곳 특성화교육 경쟁력 공개 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=258621", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_55", "term": "전남광주교육과정", "tag": "전남광주 시책", "definition": "국가교육과정(2022 개정)을 바탕으로 전남광주의 지역 특성과 학생의 교육적 필요를 반영해 개정한 교육과정이다. 학교 설계 컨설팅·역량 중심 연구회(초 23팀)·모니터링단을 통해 현장 안착을 지원한다.", "articles": [{"id": "a_55", "title": "2027년 전남광주교육 역점과제 '배움·수업에 집중' (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20261202154200054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_56", "term": "(가칭)전남광주교육과정개발평가원", "tag": "전남광주 시책", "definition": "교육과정-수업-평가-대입 진학을 일원화하는 전문기관으로, 지역 자율 교육과정 연구·개발·운영, 서·논술형 평가 체제 구축·실행, 지역책임 대입전형 추진 및 데이터 기반 맞춤형 대입·진학 지원을 담당한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_57", "term": "전남광주 의(義) 교육 · (가칭)K-민주주의 전당", "tag": "전남광주 시책", "definition": "민주·평화·인권 정신과 의로운 역사적 전통을 계승(여순10·19 및 제주4·3 평화·인권 연대, 학생독립운동가 명예졸업장 추서 등)하며, AI·디지털 기술을 접목한 민주주의·헌법 체험 공간인 K-민주주의 전당 건립을 추진한다.", "articles": [{"id": "a_57", "title": "교육감 'K-민주주의 교육' 비전 선포…4대 과제 발표 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=257491", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_58", "term": "전남광주학생교육기본수당", "tag": "전남광주 시책", "definition": "전남학생교육수당(초 연 120만원·중고 연 60만원)과 광주 학생교육비 꿈드리미(중 연 60만원·고 연 100만원 바우처)의 통합 기준·조례·지급관리시스템을 마련하는 보편적 교육복지 정책이다.", "articles": [{"id": "a_58", "title": "전남광주교육청, 학생교육수당 사용 관리 강화 (연합뉴스)", "url": "https://www.yna.co.kr/view/AKR20260810098800054", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_59", "term": "제2회 대한민국 글로컬 미래교육박람회", "tag": "전남광주 시책", "definition": "전남광주 전역을 교육 공간화해 민·관·산·학 선순환 지역 교육생태계와 공생 발전 모델을 세계에 확산하는 국제 지역교육 브랜드다. 2027년 준비단·설계 추진 후 2028년 개최가 목표다.", "articles": [{"id": "a_59", "title": "전남교육청 '대한민국 글로컬 미래교육 작은 박람회' 개최 (KBC광주방송)", "url": "https://news.ikbc.co.kr/article/view/kbc202511170026", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_60", "term": "진로 교육 & 교과 통합 진로 교육", "tag": "평가원", "definition": "교과 단원 속 관련 직업·진로와 연계하고 학기말 학교 자율과정을 활용하며, 대학생 학과별 멘토링·대학 및 기업 연계 진로체험·지역 진로 박람회와 연결해 자기주도적 진로 탐색을 돕는다.", "articles": [{"id": "a_60", "title": "교육부 학교 창업교육 지원 방안 발표", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108055&lev=0&m=020402&s=moe", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_61", "term": "창의·융합 교육 (STEAM & 메이커 교육)", "tag": "평가원", "definition": "STEAM은 과학기술 기반으로 과학·기술·공학·예술·수학을 융합해 흥미를 높이는 수업이며, 메이커 교육은 기획→제작→완성과 실패→수정→재도전으로 회복탄력성·문제해결력을 기르는 프로젝트 교육이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_62", "term": "창의적 체험 활동 (창체)", "tag": "평가원", "definition": "교과 이외의 정규 교육과정 활동으로 2022 개정 교육과정부터는 봉사가 동아리에 흡수되어 자율·동아리·진로 활동 3영역으로 구성된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_63", "term": "통합 교육 (특수교육대상자)", "tag": "평가원", "definition": "특수교육대상자가 일반학급·특수학급·특수학교 중 선택·배치되어 함께 배우는 교육으로, 개별 특성에 맞춘 교육적 배려와 수용적 학급 분위기 조성, 특수교사와의 협력이 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_64", "term": "평가원 출제 특성 및 빈출 문항 유형 3가지", "tag": "평가원", "definition": "4대 주제(학생 지도·문제 상황 및 갈등 해결·교사 역량과 노력·교직관/교육관 선택) 안에서 ①단순 의견·방안 제시 ②원인-해결책(또는 자질-노력) 짝짓기 ③A vs B 선택·유의점 제시 유형으로 반복 출제된다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_65", "term": "평화·통일 교육 (공통 방향)", "tag": "평가원", "definition": "평화의식·평화통일 실현 의지·민주시민의식 함양을 목표로 하며, 북한을 [경계의 대상]+[협력의 대상]으로 균형 인식시키고 통일 리더 캠프·찾아가는 학교 통일 교육 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_66", "term": "학교 공간 재구조화 사업 (구, 그린 스마트 스쿨)", "tag": "평가원", "definition": "2024년 명칭 변경 후 5개년(2024~2028) 계획으로 추진 중이며, 노후 학교를 친환경·디지털 기반 온·오프라인 융합 첨단 학교로 전환한다.", "articles": [{"id": "a_66", "title": "학교 공간 재구조화 사업 공식 사이트", "url": "https://www.schoolredesign.kr/", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_67", "term": "학교 내 대안 교실 & Wee 프로젝트", "tag": "평가원", "definition": "학교 내 대안 교실은 부적응 학생에게 소질·적성 맞춤형 체험 교육을 제공한다. Wee 프로젝트는 단위학교 위클래스→교육지원청 위센터→병원형·가정형 위센터 연계망으로 작동한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_68", "term": "학교 자율 과정 / 시간 / 과제", "tag": "평가원", "definition": "학교 자율 과정은 시수 20% 범위 내에서 교과융합·프로젝트·마을연계 등을 설계하고, 중학교 학교 자율 시간은 학기별 33~34시간 자율 과목을 개설한다. 학교 자율 과제는 구성원이 스스로 학교 문제를 진단해 수립한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_69", "term": "학교 체육 활성화 (4대 핵심 과제)", "tag": "평가원", "definition": "①학교 단위 체육 확대 ②학생 맞춤형 체력 향상(건강체력 진단·체력교실) ③체육 일상화·인프라 확충(365+ 체육온활동) ④온동네 초등돌봄·교육(늘봄학교) 체육 강화가 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_70", "term": "학교 통합 지원 센터 & 교원 업무 경감", "tag": "평가원", "definition": "교사가 수업·생활지도에 전념할 수 있도록 행정업무를 교육지원청 단위로 이관하는 체계로, 학교 공통 업무(학폭·강사 인력풀·방과후 지원·교권 보호 등)를 맡는다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_71", "term": "학교 폭력 사안 처리 체계 (학폭위·학교폭력제로센터)", "tag": "평가원", "definition": "교육지원청 학교폭력대책 심의위원회 및 학교폭력제로센터(전담조사관·피해학생 지원·관계 개선)로 이관되었으며, 학교 전담기구는 사안 접수·초기 대응·자체해결 여부 판단·관계회복 지도를 담당한다.", "articles": [{"id": "a_71a", "title": "경미한 학교폭력 교육적 해결 강화 (대한민국 정책브리핑)", "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978422", "addedBy": "기본자료"}, {"id": "a_71b", "title": "제5차 학교폭력 예방 및 대책 기본계획(2025~2029) (교육부)", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&lev=0&statusYN=W&s=moe&m=020201&opType=N&boardSeq=103465", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_72", "term": "학생 마음건강 지원 & 사회정서교육(SEL)", "tag": "평가원", "definition": "정서·행동 특성검사, 마음 EASY 검사, 위클래스·전문상담인력 확충, 학생 마음바우처로 대응하며, 사회정서교육(SEL) 5대 역량(자기이해·감정조절·사회적 인식·관계 기술·책임 있는 의사결정)을 학급 전체 일상 루틴으로 운영한다.", "articles": [{"id": "a_72", "title": "교육부 2026학년도 사회정서교육 맞춤형 현장 지원", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=105221&lev=0&m=020", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_73", "term": "학생 맞춤 통합 지원법 (학맞통)", "tag": "공통", "definition": "2026.3.1 시행 법률로 복합 위기 학생을 통합지원팀이 역할 분담해 지원한다. 보호자가 정당한 사유 없이 치료·상담 권고를 3회 이상 거부 시 전문가 의견·심의를 거쳐 긴급 지원할 수 있으며, 전남광주는 통합지원센터·맞춤형 통합사례회의를 운영한다.", "articles": [{"id": "a_73", "title": "교육부 2026 학생맞춤통합지원 Q&A", "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=340&boardSeq=105592&lev=0&opType=N&page=8&s=moe&utm_source=chatgpt.com", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_74", "term": "학생 인권 조례 (상생 흐름)", "tag": "평가원", "definition": "학교 교육과정에서 학생의 인권이 보장되도록 시·도의회가 시행하는 조례다. 최근 존폐 대립을 넘어 학생 인권과 교권의 상호 존중·상생 방향으로 논의가 이어지고 있다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_75", "term": "학업 중단 숙려제", "tag": "평가원", "definition": "학업 중단 징후 시 상담→원인별 지원→대안 교실 제공 후에도 지속되면 의무 안내하는 제도로, 최소 2주~최대 7주 동안 Wee센터·복지센터 상담을 거쳐 출석 인정 결석 처리한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_76", "term": "햇빛이음학교", "tag": "전남광주 시책", "definition": "학교 유휴공간에 태양광발전설비를 설치해 전기요금을 줄이고 생태전환교육과 연계해 학생의 탄소중립 실천역량을 기르는 신규 사업이다(2027년 49교·5개년 추진 예정 256교).", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_77", "term": "헌법 교육", "tag": "평가원", "definition": "민주주의의 근본 원리와 법치주의 원리를 이해시키는 교육으로, 생활 속 헌법 찾기 캠페인, 헌법재판소·국회 연계 체험, 학급 자치 모의 헌법재판·국회식 토론 등을 활용한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_78", "term": "혐오표현 대응 교육", "tag": "평가원", "definition": "반대(의견 주장)와 혐오(특정 집단 존재 부정)를 명확히 구분해 가르치며, 즉시 개입(침묵=묵인), 미디어 리터러시(밈·은어 출처 추적), 피해 관점 체험, 학급 언어 규칙 제정으로 지도한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_79", "term": "회복적 생활교육", "tag": "평가원", "definition": "응보적 처벌 대신 관계 회복과 평화로운 공동체 형성을 지향하는 3단계 모델이다. 1단계 평소 서클, 2단계 가벼운 갈등(회복적 질문·문제해결 서클), 3단계 심각한 갈등(사전·본·사후 서클)으로 운영하며 토킹 스틱으로 균등한 발언권을 보장한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_80", "term": "휴(休)프로젝트 (휴퀴즈 온 더 스쿨)", "tag": "전남광주 시책", "definition": "초·중학생의 지능정보서비스 역기능 예방·치유를 위해 체험형 미디어 사용조절 프로그램(휴퀴즈 온 더 스쿨), 심화 상담, 치유캠프 등을 운영하는 프로젝트다.", "articles": [{"id": "a_80", "title": "광주시교육청, 지역 초·중학교 대상 '휴(休) 퀴즈 온 더 스쿨!' 운영", "url": "https://www.kjilbo.co.kr/news/articleView.html?idxno=105476", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_81", "term": "2022 개정 교육과정", "tag": "평가원", "definition": "비전은 포용성과 창의성을 가진 주도적인 사람이며, 4대 추진 방향은 개별성·다양성, 분권화·자율화, 공공성·책무성, 디지털 기반 교육이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_82", "term": "2030교실", "tag": "전남광주 시책", "definition": "주도성과 다양성을 품은 맞춤형 수업 연구 문화 조성과 수업 나눔으로 전남광주의 수업 대전환을 이끄는 교실이다(2027년 신규 조성·전환 200실, 계속 지원 251실, 2030수업교사 200명·연구회 200팀).", "articles": [{"id": "a_82", "title": "지역과 세계가 공생하는 글로컬 전남교육", "url": "https://www.newsjn.kr/news/articleView.html?idxno=1302", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_83", "term": "6대 교육 국정과제 (번외 참고)", "tag": "평가원", "definition": "국정과제 55(지역 거점국립대 육성·교육특구), 99(AI·STEAM·독서), 100(시민·헌법·생태·역사·체육), 101(통합·특수교육·마음건강), 102(학교자치·교권·정치기본권)의 정책 흐름을 정리한 참고 항목이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_84", "term": "AI 디지털 교과서 (AIDT)", "tag": "평가원", "definition": "AI 튜터·보조교사·LMS 기능을 갖춘 도구이나 의무 교과서가 아닌 교육 자료 지위로 전환되었다. 활용 시 AI는 맞춤 학습 지원을, 교사는 인간적 연결·사회정서 학습 촉진·코칭을 맡는 HTHT(하이테크 하이터치)가 핵심이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_85", "term": "AI 프로그램 활용 교육(AI 코스웨어) & 생성형 AI", "tag": "평가원", "definition": "학습자 수준 진단→맞춤 콘텐츠 제공→과정 기록을 지원한다. 생성형 AI는 편향성·저작권·개인정보 문제에 유의하며 원리·윤리·비판적 수용·프롬프트 설계 교육 및 학교운영위원회 심의를 병행한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_86", "term": "IB 프로그램 (국제 바칼로레아)", "tag": "공통", "definition": "개념 이해·탐구·토론 수업과 서·논술형 평가 중심의 국제공인 프로그램(PYP·MYP·DP·CP)이다. 전남광주는 권역별 초·중·고 연계 체제 구축과 단계별 전환 지원(40교)·연구회(30팀)를 운영한다.", "articles": [{"id": "a_86", "title": "전남교육청, 호남권 최초 초·중·고 연계 IB 월드스쿨 운영 (조선에듀)", "url": "https://edu.chosun.com/m/edu_article.html?contid=2025122480131", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_87", "term": "J-스타트업 스쿨", "tag": "전남광주 시책", "definition": "국내외 전문가와 함께 AI·로봇·푸드·헬스·바이오·에너지 등 신산업 분야의 창업 아이템 개발·시제품 제작·경진대회에 참여하는 프로젝트형 창업체험교육(2027년 3기·동아리 50팀)이다.", "articles": [{"id": "a_87", "title": "전남광주교육청, AI·농수산업 연계 학생 창업교육 확대 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=258626", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_88", "term": "K-공유학교 (뉴턴스쿨 포함)", "tag": "전남광주 시책", "definition": "학교와 지역의 경계를 넘어 배움을 확장하는 교육 공유 플랫폼으로, 다양한 교육과정 선택권과 심화·보충·특성화 학습 기회(수학·과학형 뉴턴스쿨 포함)를 제공해 교육격차를 완화하는 하이브리드 학습 모델이다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_89", "term": "꿈꾸는 AI & 인공지능 윤리 교육", "tag": "전남광주 시책", "definition": "모든 학생을 위한 AI 기본 교육의 일환으로 인공지능 교수학습 자료 ‘꿈꾸는 AI’와 초·중 인공지능 윤리 교수학습 자료를 개발·보급하고, 교과 및 창의적 체험활동·방과후활동과 연계해 AI·SW 기초 소양과 윤리 의식을 기르는 2027 전남광주 시책이다.", "articles": [{"id": "a_89", "title": "광주서부교육지원청, AI·디지털 기반 교실 혁신 모색 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=258640", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_90", "term": "꿈잇다 프로젝트 & 우리동네 꿈길지도 · 진로체험지원센터", "tag": "전남광주 시책", "definition": "‘나의 꿈을 발견하고 미래와 이어간다’는 의미의 다회기성 진로탐색 ‘꿈잇다 프로젝트’(자기이해 → 진로상담 → 진로·직업 탐색 → 인터뷰 및 체험)와 지역 진로체험처를 안내하는 ‘우리동네 꿈길지도’, 24개 진로체험지원센터를 연계해 학생의 자기주도적 진로 설계를 돕는 시책이다.", "articles": [{"id": "a_90a", "title": "꿈길 진로체험 플랫폼 소개 (전남광주 서구진로직업체험센터)", "url": "https://www.careerjobgo.or.kr/module/content/sub3_1", "addedBy": "기본자료"}, {"id": "a_90b", "title": "2026 꿈길 진로체험처 안내 자료집", "url": "https://careerjobgo.or.kr/dataRoom/17", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_91", "term": "나도쌤 프로젝트 & 찾아가는 마을쌤 · 이음센터", "tag": "전남광주 시책", "definition": "지자체와 공동 운영하는 민·관·학 교육 거버넌스 ‘이음센터’를 중심으로, 지역 전문가가 학교로 찾아가는 ‘찾아가는 마을쌤’과 학생이 배운 것을 지역사회에 환원하는 ‘나도쌤 프로젝트’(10팀)를 운영해 마을교육공동체 선순환을 실현하는 사업이다.", "articles": [{"id": "a_91", "title": "광주시교육청, 온마을이음학교 이음센터·찾아가는 마을쌤·나도쌤 프로젝트 추진 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=233619", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_92", "term": "다들어줄개 & 전국 단계별 상담채널 라임(lime)", "tag": "공통", "definition": "학생 정서·행동특성검사 및 마음EASY검사 상시 활용과 함께, 위기학생이 24시간 문자로 편하게 상담할 수 있는 문자상담망 ‘다들어줄개’, 자살예방 상담전화(109), 전국 단위 단계별 상담채널 ‘라임(lime)’을 연계해 학생 마음건강 위기에 조기 개입하는 지원망이다.", "articles": [{"id": "a_92", "title": "학생 마음건강 챙긴다…전남광주교육청 온라인 캠페인 (더쎈뉴스)", "url": "https://www.mhns.co.kr/news/articleView.html?idxno=770091", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_93", "term": "다정(情)다감(感) 인성교육 & 긍정대화소통 꾸러미", "tag": "전남광주 시책", "definition": "‘다시 기본으로 따뜻한 소통, 정(情)답게 가정·학교 함께, 다함께 모두 참여’를 뜻하는 전남광주 인성교육 브랜드다. ‘긍정대화소통 꾸러미’ 보급, ‘따뜻한 인사 실천’, 월간 인성교육 소식지, 5월 가족사랑 주간 및 지역 연계 체험중심 인성교육으로 실천한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_94", "term": "독서인문교육 작가지원단 & 청소년작가교실", "tag": "전남광주 시책", "definition": "전남광주 거주 작가 30명으로 구성된 ‘독서인문교육 작가지원단’과 학생 책 출판 프로젝트 ‘청소년작가교실’, 섬으로 찾아가는 글쓰기 ‘글로 피어나는 섬 이야기’ 등을 통해 책으로 사고력의 깊이를 더하고 질문·성찰 역량을 기르는 K-독서교육 생태계 핵심 사업이다.", "articles": [{"id": "a_94", "title": "지역 작가와 함께하는 청소년 작가교실 운영 (전남광주교육뉴스)", "url": "http://www.jngjedu.kr/news/articleView.html?idxno=98207", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_95", "term": "드림팩토리(Dream Factory)", "tag": "전남광주 시책", "definition": "일반고 창업체험교육 거점센터(광주 고 1교)로, 스타트업랩실·AI랩실·3D 프린터실 등 창업 공간을 기반으로 학생들이 직접 문제를 발굴해 기술개발·시제품 제작·사업모델 구상·투자유치 발표(IR 피칭)까지 경험하도록 지원하는 학생 창업교육 거점이다.", "articles": [{"id": "a_95", "title": "전남광주통합특별시교육청, 학생 창업교육 거점 ‘드림팩토리’ 개소 (중앙이코노미뉴스)", "url": "https://www.joongangenews.com/news/articleView.html?idxno=572684", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_96", "term": "디지털 대응 독서교육", "tag": "전남광주 시책", "definition": "스마트기기 과몰입과 짧은 영상 중심 소비에 대응해 학교의 깊이 읽기·문해력 회복을 지원하는 2027 전남광주 독서인문교육 사업이다. 디지털 환경 속에서도 책이 일상이 되는 자기주도적 독서 습관과 AI 융합 독서·토론 역량을 함께 기른다.", "articles": [{"id": "a_96", "title": "전남광주독서인문학교, 독서와 AI로 키우는 미래 인재 (이슈광주전남)", "url": "http://m.issuegj.co.kr/article.php?aid=4006656575", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_97", "term": "빛고을 진학 꿈트리 & 대입 전문 디렉터", "tag": "전남광주 시책", "definition": "광주 온라인 진학 상담 플랫폼 ‘빛고을 진학 꿈트리’와 전남 상담콜센터·진로진학지원포털을 연계해 수시·정시 집중 상담을 제공하며, 일반고 1교 1진학 전문가를 목표로 ‘대입 전문 디렉터 양성 과정’을 운영해 공교육 진학지도 역량을 높이는 시책이다.", "articles": [{"id": "a_97", "title": "전남광주교육청, 2027 대입 수시 대비 진학상담 박람회 성료 (호남매일)", "url": "https://www.honammaeil.com/news/view.php?idx=856961", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_98", "term": "수업성장 인증제 & 좋은수업실천연구제", "tag": "전남광주 시책", "definition": "교사의 자발적 수업 연구와 나눔을 장려하기 위해 광주 ‘수업성장 인증제’와 전남 ‘좋은수업실천연구제’를 운영하고, 수업 아카이브 ‘다모다’, K-교육특별시 수업나눔페스타, 수석교사 수업나눔과 연계해 교실 수업 혁신을 확산하는 시책이다.", "articles": [{"id": "a_98", "title": "질문 중심 수업과 초등 수업성장 인증제로 교실 혁신 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=254795", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_99", "term": "안심 현장체험학습 꾸러미 & 안심동행 체계", "tag": "전남광주 시책", "definition": "현장체험학습에 따른 교원의 안전·행정 부담을 덜기 위해 지역 내 안심 관광지·체험처 정보, 안전 지침, 교육 연계 콘텐츠를 묶은 ‘안심 현장체험학습 꾸러미’를 개발하고, 안심동행 인력 매칭·사전답사·차량·해설 통합지원을 제공하는 시책이다.", "articles": [{"id": "a_99", "title": "전남광주 학생 현장체험학습, 기획·차량·해설 ‘한번에’ (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=256638", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_100", "term": "유보통합 & 5세 이음교육", "tag": "공통", "definition": "모든 영유아의 평등한 출발을 보장하기 위해 유치원과 어린이집의 교육·돌봄 체계를 통합(지방 보육사무 이관 기반 조성)하는 정책이다. 전남광주는 수요맞춤 유보통합 기반 모델과 함께 5세 유아와 초등 1학년의 입학 적응을 잇는 ‘5세 이음교육’을 강화한다.", "articles": [{"id": "a_100", "title": "전남광주특별시교육청, ‘유보통합’ 및 5세 이음교육 실천 경험 공유 (누리일보)", "url": "https://www.nuriilbo.com/mobile/article.html?no=951094", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_101", "term": "전남광주교육통 (미디어포털)", "tag": "전남광주 시책", "definition": "교육공동체 참여를 통한 열린 소통을 확대하기 위해 운영하는 통합 미디어포털로, 교직원·학부모·시민 SNS 서포터스, 학생 우리학교 홍보단, 현장 캠페인과 연계해 교육 정책과 학교 현장의 우수 사례를 공유한다.", "articles": [], "notes": [], "updatedAt": ""}, {"id": "kw_102", "term": "지·세·움 (피해학생 전담 지원기관)", "tag": "전남광주 시책", "definition": "‘지지하기, 세워주기, 마음의 힘이 움트길’이라는 뜻의 광주 지역 학교폭력 피해학생 전담 지원기관이다. 통학형 상담과 체험활동을 통해 피해학생의 심리적 회복과 안정적인 학교 복귀를 전담 지원한다.", "articles": [{"id": "a_102a", "title": "학교폭력 피해학생 전담 지원기관 ‘지세움’ 및 피해 지원 안내 (광주in)", "url": "https://www.gwangjuin.com/news/articleView.html?idxno=252709", "addedBy": "기본자료"}, {"id": "a_102b", "title": "전남광주통합특별시교육청 학교폭력 예방 및 대책에 관한 조례 (국가법령정보센터)", "url": "https://www.law.go.kr/LSW//ordinInfoP.do?ordinSeq=2147653&chrClsCd=010202&gubun=", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_103", "term": "지역책임 대입전형 & 전남광주 지역연합학력평가", "tag": "전남광주 시책", "definition": "지역 대학과 연계해 지역 인재의 진학·정주를 돕는 ‘지역책임 대입전형’을 연구·개발하고, 자체 출제·시행하는 ‘전남광주 지역연합학력평가’ 및 데이터 기반 맞춤형 진학 지원을 통해 학생들의 대입 경쟁력을 높이는 시책이다.", "articles": [{"id": "a_103", "title": "전남광주교육청, 수시 앞둔 고3 맞춤형 진학상담 운영 (대로미디어)", "url": "https://www.daeromedia.com/news/articleView.html?idxno=2302", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_104", "term": "질문하는 학교 선도학교", "tag": "전남광주 시책", "definition": "학생이 배움의 과정을 스스로 설계하고 질문·탐구를 통해 사고력을 확장하는 맞춤형 수업 문화를 확산하는 선도학교다. IB 프로그램 연계 질문하는 학교 선도학교 및 맞춤형 수업 지원단과 연계해 교실 수업을 혁신한다.", "articles": [{"id": "a_104", "title": "질문 중심 수업 ‘질문하는 학교 선도학교’ 확대 운영 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=254795", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_105", "term": "책으로 여는 아침 & 독서마라톤 · 한문장 캠프", "tag": "전남광주 시책", "definition": "‘책이 일상이 되는 자기주도적 독서 습관 정착’을 위한 대표 독서문화 프로그램이다. 매일 아침 함께 읽는 ‘책으로 여는 아침’, K-교육특별시 ‘제22회 독서마라톤’(광주), 책으로 나를 표현하는 ‘한문장 캠프’(전남), 사제동행 독서토론인문동아리 등으로 운영된다.", "articles": [{"id": "a_105", "title": "빛고을 독서마라톤 운영 “매일 읽는 학교” 확산 (호남교육신문)", "url": "https://ihopenews.com/news/articleView.html?idxno=252271", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_106", "term": "학교문화 책임규약", "tag": "공통", "definition": "학교폭력 예방과 상호존중 학교문화 조성을 위해 학생·학부모·교직원 교육공동체가 함께 지켜야 할 책임과 약속을 논의해 제정·서명·실천하는 자율 규약이다. 단위학교 어울림 프로그램 및 관계회복 생활교육과 연계해 활용한다.", "articles": [{"id": "a_106", "title": "전남광주특별시교육청, ‘일상 속 갈등’부터 학교폭력 예방 강화 (누리일보)", "url": "https://nuriilbo.com/news/article.html?no=906328", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_107", "term": "학교 밖 청소년 지원 & 대안교육기관", "tag": "공통", "definition": "학업을 중단한 청소년도 배움에서 소외되지 않도록 전국연합학력평가 응시 기회 제공, 맞춤형 대입·진로 지원, 영재교육 선발, 등록 대안교육기관 및 학교밖청소년지원센터(꿈드림) 연계를 통해 중단 없는 성장을 돕는 정책이다.", "articles": [{"id": "a_107", "title": "전남광주 등록 대안교육기관 및 지원 안내 (광주학교밖청소년지원센터)", "url": "https://www.flyyouth.or.kr/content/edu", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_108", "term": "학생교육비 꿈드리미 (교육바우처)", "tag": "전남광주 시책", "definition": "광주 중1~고3 재학생의 원활한 교육활동을 돕고 학부모의 경제적 부담을 줄이기 위해 중 연 60만원·고 연 100만원(기지원금 차감 후 지급)의 직·간접 교육경비를 지원하는 교육바우처다. 전남학생교육수당과 함께 전남광주학생교육기본수당 통합 체계로 연계된다.", "articles": [{"id": "a_108", "title": "복지로 지자체 복지서비스 상세 - 학생교육비 ‘꿈드리미’ 지원", "url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005687&wlfareInfoReldBztpCd=02", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_109", "term": "한국어 예비교실 & 모두의 한국어 (KSL)", "tag": "전남광주 시책", "definition": "이주배경학생의 학교 적응과 공교육 진입을 돕기 위해 입학 전 사전 적응 과정 ‘한국어 예비교실’(광주 초·중, 기수별 80시간), 밀집학교 한국어학급(30학급), 다국어 통·번역 서비스 및 교실 적용형 ‘모두의 한국어’ KSL 콘텐츠를 지원하는 시책이다.", "articles": [{"id": "a_109a", "title": "전남교육청, ‘모두의 한국어’ 위한 한국어(KSL) 교육 강화 (광주in)", "url": "https://www.gwangjuin.com/news/articleView.html?idxno=265063", "addedBy": "기본자료"}, {"id": "a_109b", "title": "광주시교육청, 이주배경학생 지원 ‘한국어 교육 앱’ 첫 선 (호남교육신문)", "url": "https://www.ihopenews.com/news/articleView.html?idxno=243580", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_110", "term": "365 안심 돌봄 & 거점돌봄교육센터 (늘봄학교)", "tag": "전남광주 시책", "definition": "지역과 함께하는 방과후·돌봄 체계 강화를 위해 거점돌봄교육센터를 통한 긴급·주말 돌봄, 초등돌봄교실 저녁·틈새 돌봄 확대(19시 권장) 및 방학 중 중식 지원을 제공해 돌봄 사각지대를 해소하는 시책이다.", "articles": [{"id": "a_110", "title": "광주 초등 늘봄학교·거점돌봄교육센터 운영 성과 (전남일보)", "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000095877", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}, {"id": "kw_111", "term": "NET-잇다(사이버폭력 예방단) & 해피어울림", "tag": "전남광주 시책", "definition": "신체폭력·따돌림·사이버폭력에 대응해 학생 주도의 사이버폭력 예방단 ‘NET-잇다’(광주), 학교폭력 예방 특별프로그램 ‘해피어울림’(전남학생교육원), 학교폭력 다빈도 학교 지원 회복학교 등을 운영하는 예방·관계회복 시책이다.", "articles": [{"id": "a_111", "title": "전남광주특별시교육청, 일상 속 갈등부터 학교폭력 예방 강화 (누리일보)", "url": "https://nuriilbo.com/news/article.html?no=906328", "addedBy": "기본자료"}], "notes": [], "updatedAt": ""}];
 
     const ANSWER_FORMAT_DEFS = {
       type1: {
@@ -2466,6 +2563,296 @@
         .replace(/'/g, '&#39;');
     }
 
+    const KW_ALIAS_STOPWORDS = new Set([
+      '교육', '학생', '교사', '학교', '수업', '평가', '활동', '지원', '운영', '공통', '진로', '독서',
+      '디지털', '안전', '상담', '생활', '지역', '미래', '혁신', '소통', '협력', '성장', '배움', '과정',
+      '문화', '인권', '시간', '과제', '포함', '쇼케이스', '번외 참고', '공통 방향', '상생 흐름',
+      '평가원 진행 방식', '4대 핵심 과제', '학생·학부모 상담', '물길', '숲길', '여권', '旅券', '창체',
+      '교원', '학부모', '문제', '방안', '지침', '고시', '법령', '사업', '센터', '프로그램', '프로젝트'
+    ]);
+
+    // 현장에서 자주 쓰이는 줄임말·동의 표기·유사 용어 자동 매핑
+    const KW_CUSTOM_SYNONYMS = {
+      '학생 마음건강 지원 & 사회정서교육(SEL)': ['사회정서학습', '사회정서교육', '마음건강'],
+      '비폭력 대화 기법 & 나-전달법(I-message)': ['나전달법', '아이메시지', 'I메시지', '비폭력대화'],
+      '학교 내 대안 교실 & Wee 프로젝트': ['위클래스', 'Wee클래스', '위센터', 'Wee센터', '대안교실'],
+      '학교 폭력 사안 처리 체계 (학폭위·학교폭력제로센터)': ['학교폭력', '학폭위', '학폭', '학교폭력제로센터'],
+      '학교 공간 재구조화 사업 (구, 그린 스마트 스쿨)': ['그린스마트스쿨', '그린스마트미래학교', '학교공간재구조화', '공간재구조화'],
+      '교수평기 일체화': ['교수평기', '교수학습평가일체화'],
+      '성평등 교육 & 딥페이크 범죄 예방 교육': ['딥페이크', '성평등교육'],
+      '이주배경학생 (다문화학생) 교육': ['이주배경학생', '다문화학생', '다문화교육', '다문화가정'],
+      '북한배경학생(탈북학생) 교육': ['북한배경학생', '탈북학생'],
+      '느린학습자 지원 (경계선 지능·난독·난산)': ['느린학습자', '경계선지능', '난독증'],
+      '교권 & 지역교권보호위원회(교보위)': ['교권보호위원회', '지역교권보호위원회', '교보위', '교권침해', '교권보호'],
+      '전남광주학생교육기본수당': ['학생교육기본수당', '교육기본수당', '학생교육수당'],
+      '글로컬독서인문교육 · 전남광주독서인문학교': ['독서인문교육', '글로컬독서인문교육', '전남광주독서인문학교', '독서인문'],
+      '생태 환경 교육 (생태 전환 교육)': ['생태전환교육', '생태환경교육', '생태전환'],
+      'AI 디지털 교과서 (AIDT)': ['AI디지털교과서', 'AIDT', '인공지능디지털교과서'],
+      '학생 맞춤 통합 지원법 (학맞통)': ['학생맞춤통합지원법', '학생맞춤통합지원', '학맞통'],
+      '기초학력 보장 3단계 안전망': ['기초학력보장', '3단계안전망'],
+      '자유학기제 & 진로연계학기': ['자유학기제', '진로연계학기', '자유학년제'],
+      '아동 학대 신고 의무': ['아동학대', '신고의무'],
+      '통합 교육 (특수교육대상자)': ['통합교육', '특수교육대상자'],
+      '민주 시민 교육 & 학교 민주주의': ['민주시민교육', '학교민주주의'],
+      '세계 시민 교육(GCED)': ['세계시민교육', 'GCED'],
+      '에듀테크 & 스마트기기 사용 제한 법령': ['에듀테크', '스마트기기'],
+      'K-공유학교 (뉴턴스쿨 포함)': ['K공유학교', '공유학교', '뉴턴스쿨'],
+      '교원의 전문성 신장 & 전문적 학습공동체(전학공)': ['전문적학습공동체', '전학공'],
+      '회복적 생활교육': ['회복적생활교육', '회복적정의'],
+      '과정 중심 평가': ['과정중심평가'],
+      '고교학점제 & 최소 성취수준 보장지도': ['고교학점제', '최소성취수준보장지도', '최소성취수준'],
+      '꿈잇다 프로젝트 & 우리동네 꿈길지도 · 진로체험지원센터': ['꿈잇다프로젝트', '꿈잇다', '우리동네꿈길지도', '꿈길지도', '진로체험지원센터'],
+      '독서인문교육 작가지원단 & 청소년작가교실': ['작가지원단', '독서인문교육작가지원단', '청소년작가교실'],
+      '드림팩토리(Dream Factory)': ['드림팩토리', 'DreamFactory'],
+      '안심 현장체험학습 꾸러미 & 안심동행 체계': ['안심현장체험학습꾸러미', '현장체험학습꾸러미', '안심동행'],
+      '다정(情)다감(感) 인성교육 & 긍정대화소통 꾸러미': ['다정다감', '긍정대화소통꾸러미'],
+      '지·세·움 (피해학생 전담 지원기관)': ['지세움', '지·세·움'],
+      '학교문화 책임규약': ['책임규약', '학교문화책임규약'],
+      '학생교육비 꿈드리미 (교육바우처)': ['꿈드리미', '학생교육비꿈드리미'],
+      '365 안심 돌봄 & 거점돌봄교육센터 (늘봄학교)': ['365안심돌봄', '늘봄학교', '거점돌봄교육센터'],
+      '유보통합 & 5세 이음교육': ['유보통합', '이음교육', '5세이음교육'],
+      '한국어 예비교실 & 모두의 한국어 (KSL)': ['한국어예비교실', '모두의한국어', '한국어학급'],
+      '책으로 여는 아침 & 독서마라톤 · 한문장 캠프': ['책으로여는아침', '독서마라톤', '한문장캠프'],
+      '질문하는 학교 선도학교': ['질문하는학교'],
+      '수업성장 인증제 & 좋은수업실천연구제': ['수업성장인증제', '좋은수업실천연구제'],
+      '빛고을 진학 꿈트리 & 대입 전문 디렉터': ['빛고을진학꿈트리', '진학꿈트리', '대입전문디렉터'],
+      '지역책임 대입전형 & 전남광주 지역연합학력평가': ['지역책임대입전형', '지역연합학력평가'],
+      'NET-잇다(사이버폭력 예방단) & 해피어울림': ['NET잇다', '넷잇다', '해피어울림'],
+      '다들어줄개 & 전국 단계별 상담채널 라임(lime)': ['다들어줄개', '라임상담']
+    };
+
+    function escapeRegExp(s) {
+      return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // 한글·숫자 단어 내부의 모든 띄어쓰기·하이픈·가운뎃점 차이를 유연하게 허용
+    function buildFlexiblePattern(alias) {
+      const compact = String(alias || '').replace(/[\s·\-\/]+/g, '');
+      if (!compact) return '';
+      if (/^[A-Za-z0-9]+$/.test(compact)) {
+        return escapeRegExp(alias.trim()).replace(/\s+/g, '[\\s\\-]*');
+      }
+      // 글자 사이에 선택적 공백·가운뎃점·하이픈 허용 (예: 회복적 생활 교육 / 회복적생활교육 모두 매칭)
+      return Array.from(compact).map(ch => escapeRegExp(ch)).join('[\\s·\\-]*');
+    }
+
+    let _kwMatcherCacheKey = '';
+    let _kwMatcherCache = null;
+
+    function getKeywordMatcher() {
+      const kws = Object.values(state.keywords || {});
+      const cacheKey = kws.map(k => `${k.id}:${k.term}`).sort().join('|');
+      if (_kwMatcherCache && _kwMatcherCacheKey === cacheKey) return _kwMatcherCache;
+
+      const normToEntry = new Map();
+      const addAlias = (rawAlias, id) => {
+        let a = String(rawAlias || '')
+          .replace(/^\(가칭\)\s*/g, '')
+          .replace(/^구,\s*/g, '')
+          .replace(/\s*포함$/g, '')
+          .trim();
+        if (!a || a.length < 2) return;
+        const norm = a.replace(/[\s·\-\/]+/g, '').toLowerCase();
+        if (norm.length < 2) return;
+        if (KW_ALIAS_STOPWORDS.has(a) || KW_ALIAS_STOPWORDS.has(norm)) return;
+        if (!normToEntry.has(norm)) {
+          normToEntry.set(norm, { alias: a, norm, id, normLen: norm.length });
+        }
+      };
+
+      kws.forEach(kw => {
+        const term = String(kw.term || '').trim();
+        if (!term) return;
+        addAlias(term, kw.id);
+        // 동의어·줄임말 추가
+        const syns = KW_CUSTOM_SYNONYMS[term];
+        if (Array.isArray(syns)) syns.forEach(s => addAlias(s, kw.id));
+
+        const parenMatches = term.match(/\(([^)]+)\)/g) || [];
+        parenMatches.forEach(pm => {
+          const inner = pm.slice(1, -1).trim();
+          inner.split(/[·,&/]/).forEach(part => addAlias(part, kw.id));
+        });
+        const noParen = term.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        addAlias(noParen, kw.id);
+        noParen.split(/[&·/]/).forEach(seg => {
+          const cleanSeg = seg.trim();
+          if (cleanSeg.length >= 2) addAlias(cleanSeg, kw.id);
+        });
+      });
+
+      const entries = Array.from(normToEntry.values())
+        .map(e => ({ ...e, regexStr: buildFlexiblePattern(e.alias) }))
+        .filter(e => e.regexStr)
+        .sort((a, b) => b.normLen - a.normLen || b.alias.length - a.alias.length);
+
+      if (entries.length === 0) {
+        _kwMatcherCacheKey = cacheKey;
+        _kwMatcherCache = { regex: null, lookup: new Map(), fuzzyEntries: [] };
+        return _kwMatcherCache;
+      }
+
+      const lookup = new Map();
+      entries.forEach(e => {
+        if (!lookup.has(e.norm)) lookup.set(e.norm, e.id);
+      });
+
+      // 1글자 오타(맞춤법 변형) 허용 대상: 4글자 이상 한글 포함 핵심 용어 (일반 접미사만 겹치는 오탐 방지)
+      const fuzzyEntries = entries.filter(e => {
+        if (!/[가-힣]/.test(e.norm)) return false;
+        const hasGeneric = /(교육|학교|학생)/.test(e.norm);
+        return hasGeneric ? e.normLen >= 5 : e.normLen >= 4;
+      });
+
+      const regex = new RegExp(entries.map(e => e.regexStr).join('|'), 'gi');
+      _kwMatcherCacheKey = cacheKey;
+      _kwMatcherCache = { regex, lookup, fuzzyEntries };
+      return _kwMatcherCache;
+    }
+
+    // 1글자 오타까지 잡아내는 범위 탐색 (원문 인덱스 매핑 포함)
+    function findFuzzyRanges(text, fuzzyEntries, occupiedRanges) {
+      if (!fuzzyEntries || fuzzyEntries.length === 0) return [];
+      const normChars = [];
+      const origIdx = [];
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (/[\s·\-\/]/.test(ch)) continue;
+        normChars.push(ch.toLowerCase());
+        origIdx.push(i);
+      }
+      const normStr = normChars.join('');
+      const N = normStr.length;
+      if (N < 4) return [];
+
+      const extraRanges = [];
+      const isOverlapping = (s, e) => {
+        for (const r of occupiedRanges) {
+          if (s < r.end && e > r.start) return true;
+        }
+        for (const r of extraRanges) {
+          if (s < r.end && e > r.start) return true;
+        }
+        return false;
+      };
+
+      for (const entry of fuzzyEntries) {
+        const alias = entry.norm;
+        const L = alias.length;
+        if (N < L) continue;
+        for (let i = 0; i <= N - L; i++) {
+          let diff = 0;
+          for (let j = 0; j < L; j++) {
+            if (normStr[i + j] !== alias[j]) {
+              diff++;
+              if (diff > 1) break;
+            }
+          }
+          if (diff === 1) {
+            const rawStart = origIdx[i];
+            const rawEnd = origIdx[i + L - 1] + 1;
+            // 줄바꿈을 가로지르는 오탐 방지
+            if (text.slice(rawStart, rawEnd).includes('\n')) continue;
+            if (!isOverlapping(rawStart, rawEnd)) {
+              extraRanges.push({ start: rawStart, end: rawEnd, kwId: entry.id, fuzzy: true });
+            }
+          }
+        }
+      }
+      return extraRanges;
+    }
+
+    function collectKeywordRanges(rawText) {
+      const text = String(rawText || '');
+      if (!text.trim()) return [];
+      const { regex, lookup, fuzzyEntries } = getKeywordMatcher();
+      if (!regex) return [];
+
+      regex.lastIndex = 0;
+      const ranges = [];
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const matched = m[0];
+        if (!matched) { regex.lastIndex++; continue; }
+        const start = m.index;
+        const end = start + matched.length;
+        if (/^[A-Za-z]+$/.test(matched)) {
+          const prev = start > 0 ? text[start - 1] : '';
+          const next = end < text.length ? text[end] : '';
+          if (/[A-Za-z]/.test(prev) || /[A-Za-z]/.test(next)) continue;
+        }
+        const kwId = lookup.get(matched.replace(/[\s·\-\/]+/g, '').toLowerCase());
+        if (!kwId || !state.keywords[kwId]) continue;
+        ranges.push({ start, end, kwId, fuzzy: false });
+      }
+
+      const fuzzyRanges = findFuzzyRanges(text, fuzzyEntries, ranges);
+      return ranges.concat(fuzzyRanges).sort((a, b) => a.start - b.start);
+    }
+
+    function linkDictionaryKeywords(rawText) {
+      const text = String(rawText || '');
+      if (!text.trim()) return escapeHtml(text);
+      const ranges = collectKeywordRanges(text);
+      if (ranges.length === 0) return escapeHtml(text);
+
+      let out = '';
+      let lastIdx = 0;
+      for (const r of ranges) {
+        if (r.start < lastIdx) continue;
+        out += escapeHtml(text.slice(lastIdx, r.start));
+        const snippet = text.slice(r.start, r.end);
+        const kwTerm = state.keywords[r.kwId]?.term || '';
+        const titleHint = r.fuzzy
+          ? `유사 키워드 연결 (${kwTerm}) · 클릭하여 뜻 보기`
+          : '클릭하여 키워드 사전 뜻 보기';
+        out += `<button type="button" class="kw-inline-link" data-kw-popup="${escapeHtml(r.kwId)}" title="${escapeHtml(titleHint)}">${escapeHtml(snippet)}</button>`;
+        lastIdx = r.end;
+      }
+      out += escapeHtml(text.slice(lastIdx));
+      return out;
+    }
+
+    function findMatchedKeywordsInText(rawText) {
+      const ranges = collectKeywordRanges(rawText);
+      const seen = new Set();
+      const found = [];
+      for (const r of ranges) {
+        if (!seen.has(r.kwId) && state.keywords[r.kwId]) {
+          seen.add(r.kwId);
+          found.push(state.keywords[r.kwId]);
+        }
+      }
+      return found;
+    }
+
+    function renderMatchedKeywordChipsHtml(rawText) {
+      const found = findMatchedKeywordsInText(rawText);
+      if (found.length === 0) return '';
+      return `
+        <span class="text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1 mr-0.5">
+          <i data-lucide="book-open" class="w-3 h-3"></i>
+          <span>사전 연결:</span>
+        </span>
+        ${found.map(kw => `
+          <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition" title="${escapeHtml(kw.term)} 뜻 바로 보기">
+            <span>${escapeHtml(kw.term)}</span>
+          </button>
+        `).join('')}
+      `;
+    }
+
+    function refreshKeywordStripForTextarea(ta) {
+      if (!ta || !ta.id) return;
+      const strip = document.querySelector(`[data-kw-strip-for="${ta.id}"]`);
+      if (!strip) return;
+      const chipsHtml = renderMatchedKeywordChipsHtml(ta.value);
+      strip.innerHTML = chipsHtml;
+      strip.classList.toggle('hidden', !chipsHtml);
+      strip.classList.toggle('flex', Boolean(chipsHtml));
+      if (chipsHtml && window.lucide) lucide.createIcons();
+    }
+
     function formatDateShort(iso) {
       if (!iso) return '';
       try {
@@ -3108,16 +3495,16 @@
                   ${entry.updatedAt ? `<span class="text-[11px] text-slate-400">${formatDateShort(entry.updatedAt)}</span>` : ''}
                 </div>
                 ${entry.myAnswer && entry.myAnswer.trim() ? `
-                  <div><span class="font-semibold text-slate-600">답변: </span><span class="text-slate-800 whitespace-pre-line">${escapeHtml(entry.myAnswer)}</span></div>
+                  <div><span class="font-semibold text-slate-600">답변: </span><span class="text-slate-800 whitespace-pre-line">${linkDictionaryKeywords(entry.myAnswer)}</span></div>
                 ` : ''}
                 ${entry.keywords && entry.keywords.trim() ? `
-                  <div><span class="font-semibold text-violet-700">키워드: </span><span class="text-slate-800 whitespace-pre-line">${escapeHtml(entry.keywords)}</span></div>
+                  <div><span class="font-semibold text-violet-700">키워드: </span><span class="text-slate-800 whitespace-pre-line">${linkDictionaryKeywords(entry.keywords)}</span></div>
                 ` : ''}
                 ${entry.ideas && entry.ideas.trim() ? `
-                  <div><span class="font-semibold text-emerald-700">아이디어: </span><span class="text-slate-800 whitespace-pre-line">${escapeHtml(entry.ideas)}</span></div>
+                  <div><span class="font-semibold text-emerald-700">아이디어: </span><span class="text-slate-800 whitespace-pre-line">${linkDictionaryKeywords(entry.ideas)}</span></div>
                 ` : ''}
                 ${entry.discussion && entry.discussion.trim() ? `
-                  <div class="mt-1 p-2 rounded-md bg-amber-50 border border-amber-200/80"><span class="font-semibold text-amber-800">기존 질문/논의 메모: </span><span class="text-amber-950 whitespace-pre-line">${escapeHtml(entry.discussion)}</span></div>
+                  <div class="mt-1 p-2 rounded-md bg-amber-50 border border-amber-200/80"><span class="font-semibold text-amber-800">기존 질문/논의 메모: </span><span class="text-amber-950 whitespace-pre-line">${linkDictionaryKeywords(entry.discussion)}</span></div>
                 ` : ''}
                 ${(() => {
                   const cs = getCommentsForQuestion(qid, teacher.id);
@@ -3125,7 +3512,7 @@
                   return `<div class="mt-1 space-y-1">${cs.map(c => `
                     <div class="p-2 rounded-md bg-amber-50/80 border border-amber-200/70">
                       <span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold mr-1 ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
-                      <span class="text-amber-950 whitespace-pre-line">${escapeHtml(c.content)}</span>
+                      <span class="text-amber-950 whitespace-pre-line">${linkDictionaryKeywords(c.content)}</span>
                     </div>
                   `).join('')}</div>`;
                 })()}
@@ -3580,13 +3967,13 @@
                   ${sample.script ? `
                     <div class="space-y-1.5">
                       <p class="text-xs font-bold text-violet-800">구술 예시답안</p>
-                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(sample.script)}</div>
+                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${linkDictionaryKeywords(sample.script)}</div>
                     </div>
                   ` : ''}
                   ${sample.summary ? `
                     <div class="space-y-1.5">
                       <p class="text-xs font-bold text-violet-800">한눈에 보기 (평가항목 요약)</p>
-                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-xs sm:text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(sample.summary)}</div>
+                      <div class="bg-white rounded-lg p-3.5 border border-violet-100 text-xs sm:text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${linkDictionaryKeywords(sample.summary)}</div>
                     </div>
                   ` : ''}
                 </div>
@@ -3632,7 +4019,13 @@
                 <div class="space-y-3" data-draft-form="${q.id}" data-writer="${activeWriter}">
                   <!-- 1. 자신이 생각하는 답변 -->
                   <div>
-                    <label for="ans-main-${q.id}" class="block text-[13px] font-bold text-slate-800 mb-1">1. 내가 생각하는 답변</label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <label for="ans-main-${q.id}" class="block text-[13px] font-bold text-slate-800">1. 내가 생각하는 답변</label>
+                      <button type="button" data-open-kw-insert="ans-main-${q.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition whitespace-nowrap">
+                        <i data-lucide="book-plus" class="w-3 h-3"></i>
+                        <span>사전 키워드 삽입</span>
+                      </button>
+                    </div>
                     <textarea
                       id="ans-main-${q.id}"
                       data-draft-qid="${q.id}"
@@ -3641,13 +4034,20 @@
                       placeholder="${activeWriter}이 생각하는 면접 답변을 자유롭게 작성해 보세요..."
                       class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                     >${escapeHtml(displayEntry.myAnswer || '')}</textarea>
+                    <div data-kw-strip-for="ans-main-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.myAnswer || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.myAnswer || '')}</div>
                   </div>
 
                   <!-- 2 & 3. 예시답안 중요 키워드 + 추가 아이디어 -->
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="space-y-2">
                       <div class="flex flex-wrap items-center justify-between gap-1">
+                        <div class="flex items-center gap-2 flex-wrap">
                         <label for="ans-kw-${q.id}" class="block text-[13px] font-bold text-violet-800">2. 예시답안 중요 키워드</label>
+                        <button type="button" data-open-kw-insert="ans-kw-${q.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition whitespace-nowrap">
+                          <i data-lucide="book-plus" class="w-3 h-3"></i>
+                          <span>사전 삽입</span>
+                        </button>
+                      </div>
                         ${yearKwOwner ? (
                           yearKwOwner === activeWriter
                             ? `<span class="text-[11px] font-semibold text-violet-700 bg-violet-100 px-1.5 py-0.5 rounded">내가 담당한 연도</span>`
@@ -3666,7 +4066,7 @@
                                 <span class="px-1.5 py-0.5 rounded border ${st.badgeClass} text-[11px] font-semibold">${st.name} 작성</span>
                                 <button type="button" data-copy-kw-qid="${q.id}" data-copy-kw-writer="${activeWriter}" data-copy-kw-source="${st.id}" class="text-[11px] font-semibold text-violet-600 hover:text-violet-800 hover:underline">내 칸에 복사</button>
                               </div>
-                              <div class="text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(se.keywords)}</div>
+                              <div class="text-slate-700 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(se.keywords)}</div>
                             </div>
                           `).join('')}
                         </div>
@@ -3679,9 +4079,16 @@
                         placeholder="${yearKwOwner && yearKwOwner !== activeWriter ? `${q.year}년 키워드 담당(${yearKwOwner}) 정리를 참고하거나, 추가 메모가 필요할 때만 적어보세요...` : '예시답안에서 꼭 챙겨야 할 핵심 키워드를 정리해 보세요...'}"
                         class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-violet-50/40 border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                       >${escapeHtml(displayEntry.keywords || '')}</textarea>
+                      <div data-kw-strip-for="ans-kw-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.keywords || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.keywords || '')}</div>
                     </div>
                     <div>
-                      <label for="ans-idea-${q.id}" class="block text-[13px] font-bold text-emerald-800 mb-1">3. 추가 아이디어 / 나만의 포인트</label>
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="ans-idea-${q.id}" class="block text-[13px] font-bold text-emerald-800">3. 추가 아이디어 / 나만의 포인트</label>
+                        <button type="button" data-open-kw-insert="ans-idea-${q.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition whitespace-nowrap">
+                          <i data-lucide="book-plus" class="w-3 h-3"></i>
+                          <span>사전 삽입</span>
+                        </button>
+                      </div>
                       <textarea
                         id="ans-idea-${q.id}"
                         data-draft-qid="${q.id}"
@@ -3690,6 +4097,7 @@
                         placeholder="답이 될 수 있는 다른 관점, 시책 키워드, 추가 아이디어를 적어보세요..."
                         class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
                       >${escapeHtml(displayEntry.ideas || '')}</textarea>
+                      <div data-kw-strip-for="ans-idea-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.ideas || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.ideas || '')}</div>
                     </div>
                   </div>
 
@@ -3707,7 +4115,7 @@
                     ${savedEntry.discussion && savedEntry.discussion.trim() ? `
                       <div class="p-2.5 rounded-lg bg-white/90 border border-amber-200/80 text-xs space-y-1">
                         <div class="font-bold text-amber-800">기존 질문/논의 메모 (보존됨)</div>
-                        <div class="text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(savedEntry.discussion)}</div>
+                        <div class="text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(savedEntry.discussion)}</div>
                       </div>
                     ` : ''}
 
@@ -3743,7 +4151,7 @@
                                   <button type="button" data-delete-comment="${c.id}" data-qid="${q.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">삭제</button>
                                 </div>
                               </div>
-                              <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(c.content)}</div>
+                              <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(c.content)}</div>
                             </div>
                           `;
                         }).join('');
@@ -3812,6 +4220,8 @@
         autoResizeTextarea(ta);
         ta.addEventListener('input', () => {
           autoResizeTextarea(ta);
+          clearTimeout(ta.__kwStripTimer);
+          ta.__kwStripTimer = setTimeout(() => refreshKeywordStripForTextarea(ta), 150);
           const qid = ta.dataset.draftQid;
           const writer = ta.dataset.draftWriter;
           const mainEl = document.getElementById(`ans-main-${qid}`);
@@ -5001,6 +5411,487 @@ loadLocalState();
         window.__resizeTaTimer = setTimeout(resizeAllVisibleTextareas, 120);
       });
 
+      // =========================================================
+      // Feature 1: Quick Keyword Dictionary Popup & Insert Picker
+      // =========================================================
+      let currentQuickKwId = null;
+      let currentInsertTargetId = null;
+      let kwInsertTagFilter = '전체';
+
+      function openQuickKeywordModal(kwId) {
+        const kw = state.keywords[kwId];
+        if (!kw) return;
+        currentQuickKwId = kwId;
+        const modal = document.getElementById('modal-kw-quick-view');
+        const tagWrap = document.getElementById('kw-quick-tag-wrap');
+        const titleEl = document.getElementById('kw-quick-title');
+        const bodyEl = document.getElementById('kw-quick-body');
+        if (!modal) return;
+
+        const tagCls = kw.tag === '전남광주 시책'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : kw.tag === '공통'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        if (tagWrap) {
+          tagWrap.innerHTML = `<span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${tagCls}">${escapeHtml(kw.tag || '평가원')}</span>`;
+        }
+        if (titleEl) titleEl.textContent = kw.term || '';
+
+        const notes = Array.isArray(kw.notes) ? kw.notes : [];
+        const articles = Array.isArray(kw.articles) ? kw.articles : [];
+
+        if (bodyEl) {
+          bodyEl.innerHTML = `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+              <div class="text-xs font-bold text-indigo-800">핵심 정의 및 면접 활용 포인트</div>
+              <div class="text-[14.5px] leading-relaxed text-slate-900 whitespace-pre-line">${escapeHtml(kw.definition || '')}</div>
+            </div>
+            ${notes.length > 0 ? `
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-amber-800">선생님 보충 설명 (${notes.length}건)</div>
+                ${notes.map(n => `
+                  <div class="rounded-xl bg-amber-50/60 border border-amber-200/80 p-3 space-y-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="px-2 py-0.5 rounded-md border font-bold ${getTeacherBadgeClass(n.author)}">${escapeHtml(n.author || '선생님')}</span>
+                      <span class="text-slate-400">${formatDateShort(n.createdAt)}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(n.content || '')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${articles.length > 0 ? `
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-sky-800">관련 기사 · 참고 사이트 (${articles.length}건)</div>
+                <div class="space-y-1.5">
+                  ${articles.map((a, idx) => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+                      <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(a.title || a.url)}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(a.url || '')}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-quick-open-article="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">창에서 보기</button>
+                        <a href="${escapeHtml(a.url || '#')}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-slate-200 text-slate-600 hover:bg-slate-100 transition">새 탭</a>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          `;
+
+          bodyEl.querySelectorAll('[data-quick-open-article]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const art = articles[parseInt(btn.dataset.quickOpenArticle, 10)];
+              if (art && art.url) openArticleViewer(art.title || kw.term, art.url);
+            });
+          });
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeQuickKeywordModal() {
+        const modal = document.getElementById('modal-kw-quick-view');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function renderKwInsertList() {
+        const searchVal = (document.getElementById('kw-insert-search')?.value || '').trim().toLowerCase();
+        const tagBar = document.getElementById('kw-insert-tag-bar');
+        const listEl = document.getElementById('kw-insert-list');
+        if (tagBar) {
+          const tags = ['전체', '평가원', '전남광주 시책', '공통'];
+          tagBar.innerHTML = tags.map(t => `
+            <button type="button" data-insert-tag="${t}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+              kwInsertTagFilter === t
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }">${t}</button>
+          `).join('');
+          tagBar.querySelectorAll('[data-insert-tag]').forEach(b => {
+            b.addEventListener('click', () => {
+              kwInsertTagFilter = b.dataset.insertTag;
+              renderKwInsertList();
+            });
+          });
+        }
+        if (!listEl) return;
+        const items = getSortedKeywordList().filter(kw => {
+          if (kwInsertTagFilter !== '전체' && kw.tag !== kwInsertTagFilter) return false;
+          if (!searchVal) return true;
+          return (kw.term || '').toLowerCase().includes(searchVal) || (kw.definition || '').toLowerCase().includes(searchVal);
+        });
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">일치하는 키워드가 없습니다.</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(kw => {
+          const badge = kw.tag === '전남광주 시책'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : kw.tag === '공통'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+          return `
+            <button type="button" data-pick-insert-kw="${escapeHtml(kw.id)}" class="w-full text-left p-2.5 rounded-xl border border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(kw.term)}</div>
+                <div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${escapeHtml(kw.definition || '')}</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${badge}">${escapeHtml(kw.tag || '평가원')}</span>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-pick-insert-kw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kw = state.keywords[btn.dataset.pickInsertKw];
+            const ta = currentInsertTargetId ? document.getElementById(currentInsertTargetId) : null;
+            if (kw && ta) {
+              const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+              const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+              const before = ta.value.slice(0, start);
+              const after = ta.value.slice(end);
+              const needsLeadingSpace = before.length > 0 && !/[\s(,·\[\n]$/.test(before);
+              const insertStr = (needsLeadingSpace ? ' ' : '') + kw.term;
+              ta.value = before + insertStr + after;
+              const nextPos = start + insertStr.length;
+              ta.focus();
+              try { ta.setSelectionRange(nextPos, nextPos); } catch (e) {}
+              ta.dispatchEvent(new Event('input', { bubbles: true }));
+              refreshKeywordStripForTextarea(ta);
+              showToast(`'${kw.term}' 키워드를 삽입했습니다.`);
+            }
+            closeKwInsertModal();
+          });
+        });
+      }
+
+      function openKwInsertModal(targetTextareaId) {
+        currentInsertTargetId = targetTextareaId;
+        kwInsertTagFilter = '전체';
+        const searchEl = document.getElementById('kw-insert-search');
+        if (searchEl) searchEl.value = '';
+        renderKwInsertList();
+        const modal = document.getElementById('modal-kw-insert');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+          setTimeout(() => searchEl && searchEl.focus(), 60);
+        }
+      }
+
+      function closeKwInsertModal() {
+        const modal = document.getElementById('modal-kw-insert');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      // Global delegated click listeners for inline keyword links, chips, and insert buttons
+      document.addEventListener('click', (e) => {
+        const kwBtn = e.target.closest('[data-kw-popup]');
+        if (kwBtn) {
+          e.preventDefault();
+          openQuickKeywordModal(kwBtn.dataset.kwPopup);
+          return;
+        }
+        const insBtn = e.target.closest('[data-open-kw-insert]');
+        if (insBtn) {
+          e.preventDefault();
+          openKwInsertModal(insBtn.dataset.openKwInsert);
+          return;
+        }
+      });
+
+      document.getElementById('btn-close-kw-quick')?.addEventListener('click', closeQuickKeywordModal);
+      document.getElementById('btn-kw-quick-done')?.addEventListener('click', closeQuickKeywordModal);
+      document.getElementById('modal-kw-quick-view')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-kw-quick-view') closeQuickKeywordModal();
+      });
+      document.getElementById('btn-kw-quick-goto-dict')?.addEventListener('click', () => {
+        if (currentQuickKwId) {
+          state.selectedKeywordId = currentQuickKwId;
+          state.activeTab = '키워드사전';
+          state.dictSearch = '';
+          state.dictTagFilter = '전체';
+          state.dictInitialFilter = '전체';
+          const searchEl = document.getElementById('dict-search-input');
+          if (searchEl) searchEl.value = '';
+          closeQuickKeywordModal();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('btn-close-kw-insert')?.addEventListener('click', closeKwInsertModal);
+      document.getElementById('modal-kw-insert')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-kw-insert') closeKwInsertModal();
+      });
+      document.getElementById('kw-insert-search')?.addEventListener('input', renderKwInsertList);
+
+      // =========================================================
+      // Feature 2: Pre-Exam Print Handout (연도·선생님별 1장 6문항)
+      // =========================================================
+      const ALL_YEARS_DESC = Array.from(new Set(QUESTIONS.map(q => q.year))).sort((a, b) => b - a);
+      const printState = {
+        teacher: TEACHERS[0].id,
+        years: [ALL_YEARS_DESC[0]],
+        orient: 'landscape'
+      };
+
+      function getPrintOptions() {
+        return {
+          prompt: document.getElementById('print-opt-prompt')?.checked ?? true,
+          answer: document.getElementById('print-opt-answer')?.checked ?? true,
+          keywords: document.getElementById('print-opt-keywords')?.checked ?? true,
+          ideas: document.getElementById('print-opt-ideas')?.checked ?? true,
+          discussion: document.getElementById('print-opt-discussion')?.checked ?? false
+        };
+      }
+
+      function buildPrintHandoutHtml() {
+        const opts = getPrintOptions();
+        const teacherId = printState.teacher;
+        const selectedYears = ALL_YEARS_DESC.filter(y => printState.years.includes(y));
+        if (selectedYears.length === 0) {
+          return '<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm font-semibold text-slate-500">인쇄할 연도를 1개 이상 선택해 주세요.</div>';
+        }
+        const trackOrder = { '교과': 1, '비교과': 2, '공통': 3 };
+        const gridCls = printState.orient === 'landscape' ? 'print-grid-landscape' : 'print-grid-portrait';
+
+        return selectedYears.map(year => {
+          const qs = QUESTIONS
+            .filter(q => q.year === year)
+            .sort((a, b) => (trackOrder[a.track] || 9) - (trackOrder[b.track] || 9) || a.id.localeCompare(b.id));
+
+          return `
+            <section class="print-year-page rounded-xl border border-slate-300 shadow-sm p-4">
+              <div class="flex items-center justify-between border-b-2 border-slate-800 pb-1.5 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${year}학년도</span>
+                  <h4 class="text-sm font-extrabold text-slate-900">평가원 2차 심층면접 단권화 정리 (${escapeHtml(teacherId)})</h4>
+                </div>
+                <div class="text-[10px] font-semibold text-slate-500">교과 2 · 비교과 2 · 공통 2 (총 ${qs.length}문항)</div>
+              </div>
+
+              <div class="${gridCls}">
+                ${qs.map(q => {
+                  const rec = getQuestionRecord(q.id);
+                  const draft = getDraft(q.id, teacherId);
+                  const saved = rec.byTeacher[teacherId] || {};
+                  const entry = draft || saved;
+                  const sample = (typeof SAMPLE_ANSWERS !== 'undefined' && SAMPLE_ANSWERS[q.id]) ? SAMPLE_ANSWERS[q.id] : null;
+                  const yearKwOwner = (typeof YEAR_KEYWORD_OWNER !== 'undefined') ? YEAR_KEYWORD_OWNER[q.year] : null;
+                  const sharedKw = (!entry.keywords || !entry.keywords.trim()) && yearKwOwner && yearKwOwner !== teacherId
+                    ? (rec.byTeacher[yearKwOwner]?.keywords || '')
+                    : '';
+                  const finalKw = (entry.keywords && entry.keywords.trim()) ? entry.keywords.trim() : sharedKw.trim();
+                  const comments = getCommentsForQuestion(q.id, teacherId);
+                  const trackBadge = q.track === '교과'
+                    ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'
+                    : q.track === '비교과'
+                      ? 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;'
+                      : 'background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;';
+
+                  return `
+                    <article class="print-q-card">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">
+                        <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                          <span style="padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
+                          ${sample?.topic ? `<span style="font-size:9.5px;font-weight:700;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${escapeHtml(sample.topic)}</span>` : ''}
+                        </div>
+                      </div>
+                      ${opts.prompt ? `
+                        <div style="font-size:9px;line-height:1.35;color:#334155;background:#f8fafc;padding:3px 5px;border-radius:4px;">
+                          <strong style="color:#0f172a;">[문제]</strong> ${escapeHtml(q.prompt)}
+                        </div>
+                      ` : ''}
+                      ${opts.keywords ? `
+                        <div style="font-size:9px;line-height:1.38;color:#4c1d95;background:#f5f3ff;padding:3px 5px;border-radius:4px;white-space:pre-line;">
+                          <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? escapeHtml(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
+                        </div>
+                      ` : ''}
+                      ${opts.answer ? `
+                        <div style="font-size:9px;line-height:1.4;color:#0f172a;white-space:pre-line;">
+                          <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? escapeHtml(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                        </div>
+                      ` : ''}
+                      ${opts.ideas ? `
+                        <div style="font-size:9px;line-height:1.38;color:#065f46;background:#ecfdf5;padding:3px 5px;border-radius:4px;white-space:pre-line;">
+                          <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? escapeHtml(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                        </div>
+                      ` : ''}
+                      ${opts.discussion && (saved.discussion?.trim() || comments.length > 0) ? `
+                        <div style="font-size:8.5px;line-height:1.35;color:#92400e;background:#fffbeb;padding:3px 5px;border-radius:4px;white-space:pre-line;">
+                          <strong>[질문·논의]</strong> ${[saved.discussion?.trim(), ...comments.map(c => `${c.author}: ${c.content}`)].filter(Boolean).map(escapeHtml).join('\n')}
+                        </div>
+                      ` : ''}
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+      }
+
+      function renderPrintModalUI() {
+        const tWrap = document.getElementById('print-teacher-btns');
+        if (tWrap) {
+          tWrap.innerHTML = TEACHERS.map(t => `
+            <button type="button" data-print-teacher="${t.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+              printState.teacher === t.id
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }">${t.name}</button>
+          `).join('');
+          tWrap.querySelectorAll('[data-print-teacher]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              printState.teacher = btn.dataset.printTeacher;
+              renderPrintModalUI();
+            });
+          });
+        }
+
+        document.querySelectorAll('.btn-print-orient').forEach(btn => {
+          const active = btn.dataset.printOrient === printState.orient;
+          btn.classList.toggle('bg-indigo-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-indigo-600', active);
+          btn.classList.toggle('bg-white', !active);
+          btn.classList.toggle('text-slate-700', !active);
+          btn.classList.toggle('border-slate-200', !active);
+        });
+
+        const yWrap = document.getElementById('print-year-btns');
+        if (yWrap) {
+          yWrap.innerHTML = ALL_YEARS_DESC.map(y => {
+            const active = printState.years.includes(y);
+            return `
+              <button type="button" data-print-year="${y}" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                active
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }">${y}</button>
+            `;
+          }).join('');
+          yWrap.querySelectorAll('[data-print-year]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const y = parseInt(btn.dataset.printYear, 10);
+              if (printState.years.includes(y)) {
+                printState.years = printState.years.filter(v => v !== y);
+              } else {
+                printState.years = [...printState.years, y];
+              }
+              renderPrintModalUI();
+            });
+          });
+        }
+
+        const preview = document.getElementById('print-preview-container');
+        if (preview) {
+          preview.innerHTML = buildPrintHandoutHtml();
+        }
+      }
+
+      function openPrintSheetModal() {
+        const curTeacher = TEACHERS.find(t => t.id === state.activeTab);
+        if (curTeacher) printState.teacher = curTeacher.id;
+        if (state.yearFilter && state.yearFilter !== 'all') {
+          const yNum = parseInt(state.yearFilter, 10);
+          if (!isNaN(yNum)) printState.years = [yNum];
+        } else if (printState.years.length === 0) {
+          printState.years = [ALL_YEARS_DESC[0]];
+        }
+        renderPrintModalUI();
+        const modal = document.getElementById('modal-print-sheet');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      function closePrintSheetModal() {
+        const modal = document.getElementById('modal-print-sheet');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function executePrintHandout() {
+        if (printState.years.length === 0) {
+          showToast('인쇄할 연도를 1개 이상 선택해 주세요.');
+          return;
+        }
+        const root = document.getElementById('print-sheet-root');
+        if (!root) return;
+        root.innerHTML = buildPrintHandoutHtml();
+
+        let pageStyle = document.getElementById('dynamic-print-page-style');
+        if (!pageStyle) {
+          pageStyle = document.createElement('style');
+          pageStyle.id = 'dynamic-print-page-style';
+          document.head.appendChild(pageStyle);
+        }
+        pageStyle.textContent = `@page { size: A4 ${printState.orient}; margin: 7mm; }`;
+
+        document.body.classList.add('printing-handout');
+        const cleanup = () => {
+          document.body.classList.remove('printing-handout');
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        setTimeout(() => {
+          window.print();
+          setTimeout(cleanup, 1500);
+        }, 80);
+      }
+
+      document.getElementById('btn-open-print-sheet')?.addEventListener('click', openPrintSheetModal);
+      document.getElementById('btn-close-print-sheet')?.addEventListener('click', closePrintSheetModal);
+      document.getElementById('btn-cancel-print-sheet')?.addEventListener('click', closePrintSheetModal);
+      document.getElementById('btn-execute-print-sheet')?.addEventListener('click', executePrintHandout);
+      document.getElementById('modal-print-sheet')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-print-sheet') closePrintSheetModal();
+      });
+      document.querySelectorAll('.btn-print-orient').forEach(btn => {
+        btn.addEventListener('click', () => {
+          printState.orient = btn.dataset.printOrient || 'landscape';
+          renderPrintModalUI();
+        });
+      });
+      document.getElementById('btn-print-select-all-years')?.addEventListener('click', () => {
+        printState.years = [...ALL_YEARS_DESC];
+        renderPrintModalUI();
+      });
+      document.getElementById('btn-print-clear-years')?.addEventListener('click', () => {
+        printState.years = [];
+        renderPrintModalUI();
+      });
+      ['print-opt-prompt', 'print-opt-answer', 'print-opt-keywords', 'print-opt-ideas', 'print-opt-discussion'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', renderPrintModalUI);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeQuickKeywordModal();
+          closeKwInsertModal();
+          closePrintSheetModal();
+        }
+      });
+
       if (syncState.enabled) {
         fetchFromSheet(true);
         syncState.timer = setInterval(() => fetchFromSheet(true), 20000);
@@ -5080,5 +5971,117 @@ loadLocalState();
       </div>
     </div>
   </div>
+
+  <!-- Quick Keyword Dictionary Popup Modal -->
+  <div id="modal-kw-quick-view" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50">
+        <div class="min-w-0 space-y-1">
+          <div id="kw-quick-tag-wrap" class="flex items-center gap-1.5"></div>
+          <h3 id="kw-quick-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">키워드</h3>
+        </div>
+        <button type="button" id="btn-close-kw-quick" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition shrink-0" title="닫기 (ESC)">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="kw-quick-body" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-800"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" id="btn-kw-quick-goto-dict" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          <i data-lucide="book-a" class="w-3.5 h-3.5"></i>
+          <span>키워드 사전에서 자세히 보기</span>
+        </button>
+        <button type="button" id="btn-kw-quick-done" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyword Insert Picker Modal -->
+  <div id="modal-kw-insert" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[82dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-plus" class="w-4 h-4 text-emerald-600"></i>
+          <h3 class="text-sm font-extrabold text-slate-900">사전 키워드 바로 삽입</h3>
+        </div>
+        <button type="button" id="btn-close-kw-insert" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3.5 border-b border-slate-100 space-y-2">
+        <input id="kw-insert-search" type="text" placeholder="키워드명 또는 정의 검색 (예: 2030교실, 회복적, 작가지원단)..." class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="kw-insert-tag-bar" class="flex flex-wrap gap-1"></div>
+      </div>
+      <div id="kw-insert-list" class="p-2.5 overflow-y-auto flex-1 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Pre-Exam Print / 단권화 Handout Setup Modal -->
+  <div id="modal-print-sheet" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4 text-emerald-600"></i>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">시험장 직전 단권화 인쇄 (연도·선생님별 1장 6문항)</h3>
+            <p class="text-[11px] text-slate-500">선택한 연도마다 교과 2 + 비교과 2 + 공통 2 총 6문항이 A4 1장에 깔끔하게 정리됩니다.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-print-sheet" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-slate-200 bg-white space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1.5">1. 선생님 선택</div>
+            <div id="print-teacher-btns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1.5">2. 용지 방향 (1장 = 1개 연도 6문항)</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-print-orient="landscape" class="btn-print-orient px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A4 가로 2×3 (추천)</button>
+              <button type="button" data-print-orient="portrait" class="btn-print-orient px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A4 세로 3×2</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-1.5">3. 수록 항목</div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-slate-700">
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="print-opt-prompt" checked class="accent-emerald-600" /> 문제 요약</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="print-opt-answer" checked class="accent-emerald-600" /> 내 답변</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="print-opt-keywords" checked class="accent-emerald-600" /> 중요 키워드</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="print-opt-ideas" checked class="accent-emerald-600" /> 아이디어·포인트</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="print-opt-discussion" class="accent-emerald-600" /> 질문·논의</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span class="text-xs font-bold text-slate-700 mr-1">4. 인쇄할 연도:</span>
+          <button type="button" id="btn-print-select-all-years" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">전체 선택</button>
+          <button type="button" id="btn-print-clear-years" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">선택 해제</button>
+          <div id="print-year-btns" class="flex flex-wrap gap-1.5 ml-1"></div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-5">
+        <div id="print-preview-container" class="space-y-4"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500">팁: 인쇄 창에서 <strong>[PDF로 저장]</strong>을 고르시면 태블릿·폰에서도 단권화 PDF로 바로 보실 수 있습니다.</p>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-cancel-print-sheet" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">닫기</button>
+          <button type="button" id="btn-execute-print-sheet" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>인쇄 / PDF 저장</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Printable Handout Root (visible only during window.print) -->
+  <div id="print-sheet-root" aria-hidden="true"></div>
 </body>
 </html>
