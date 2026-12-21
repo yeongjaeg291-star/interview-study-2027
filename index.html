@@ -386,41 +386,42 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <!-- Top Row: Brand & Sync Status -->
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+      <div class="flex flex-nowrap items-center justify-between gap-2 sm:gap-3 py-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <i data-lucide="book-open-check" class="w-5 h-5"></i>
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">평가원 임용 2차 면접 공유 스터디</h1>
-            <p class="text-xs font-medium text-slate-600">2019–2026 기출 48문항 · 교과 · 비교과 · 공통 협업 정리</p>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 leading-tight truncate">평가원 임용 2차 면접 공유 스터디</h1>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-600 truncate">2019–2026 기출 48문항 · 교과 · 비교과 · 공통 협업 정리</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap justify-end">
-          <button id="unsaved-draft-badge" type="button" title="클릭하면 저장이 필요한 임시보관 문항으로 바로 이동합니다" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shadow-sm transition cursor-pointer">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto scrollbar-hide justify-end min-w-0">
+          <button id="unsaved-draft-badge" type="button" title="클릭하면 저장이 필요한 임시보관 문항으로 바로 이동합니다" class="hidden shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shadow-sm transition cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
-            <span id="unsaved-draft-text" class="truncate max-w-[260px] sm:max-w-[360px]">임시보관 0건</span>
+            <span id="unsaved-draft-text" class="truncate max-w-[180px] xl:max-w-[230px]">임시보관 0건</span>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 text-amber-700"></i>
           </button>
-          <div id="sync-status-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>구글 시트 실시간 공유 중</span>
+          <div id="sync-status-badge" class="hidden shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+            <span class="hidden xl:inline">구글 시트 실시간 공유 중</span>
+            <span class="xl:hidden">실시간 공유</span>
           </div>
-          <button id="btn-toggle-dark" type="button" title="라이트/다크 화면 전환" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+          <button id="btn-toggle-dark" type="button" title="라이트/다크 화면 전환" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
             <span id="dark-toggle-label">다크 모드</span>
           </button>
-          <button id="btn-open-format-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
-            <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+          <button id="btn-open-format-guide" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+            <i data-lucide="book-marked" class="w-3.5 h-3.5 shrink-0"></i>
             <span>답변 형식 가이드</span>
           </button>
-          <button id="btn-open-print-sheet" type="button" title="연도·선생님별 1장(6문항) 단권화 인쇄 및 PDF 저장" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <button id="btn-open-print-sheet" type="button" title="연도·선생님별 1장(6문항) 단권화 인쇄 및 PDF 저장" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
             <span>단권화 인쇄</span>
           </button>
-          <button id="btn-refresh-sheet" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <button id="btn-refresh-sheet" type="button" class="hidden shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
             <span class="hidden sm:inline">새로고침</span>
           </button>
         </div>
@@ -2700,10 +2701,12 @@
       const count = items.length;
       if (count > 0) {
         const first = items[0];
+        const yr2 = first.year ? String(first.year).slice(-2) : '';
+        const compactType = String(first.type || '').replace('구상형 ', '구상').replace('즉답형 ', '즉답');
         if (count === 1) {
-          text.textContent = `임시보관 1건 · ${formatDraftShortLabel(first)} 저장 필요`;
+          text.textContent = `임시보관 1 · ${yr2} ${first.track} ${compactType}`;
         } else {
-          text.textContent = `임시보관 ${count}건 · ${first.year}년 ${first.track} ${first.type} 외 ${count - 1}건`;
+          text.textContent = `임시보관 ${count}건 · ${yr2} ${first.track} ${compactType} 외`;
         }
         badge.title = '클릭해 이동:\n' + items.map((it, i) => `${i + 1}. ${formatDraftShortLabel(it)}`).join('\n');
         badge.classList.remove('hidden');
@@ -3574,6 +3577,7 @@
           renderAll();
         });
       });
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderBanner() {
