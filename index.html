@@ -4399,12 +4399,12 @@
       }
       if (dialog) {
         dialog.classList.toggle('w-screen', isFull);
-        dialog.classList.toggle('h-screen', isFull);
+        dialog.classList.toggle('h-[100dvh]', isFull);
         dialog.classList.toggle('max-w-none', isFull);
         dialog.classList.toggle('rounded-none', isFull);
         dialog.classList.toggle('w-[97vw]', !isFull);
         dialog.classList.toggle('max-w-[1600px]', !isFull);
-        dialog.classList.toggle('h-[95vh]', !isFull);
+        dialog.classList.toggle('h-[94dvh]', !isFull);
         dialog.classList.toggle('rounded-xl', !isFull);
       }
       if (label) label.textContent = isFull ? '원래 크기' : '전체 화면';
@@ -4421,8 +4421,8 @@
       if (urlEl) urlEl.textContent = url;
       if (extEl) extEl.href = url;
       applyArticleViewerFullscreen(false);
-      // 좁은 화면(노트북·분할창)에서는 PC 언론사 사이트가 옆으로 잘리지 않도록 85%로 자동 맞춤
-      const defaultZoom = window.innerWidth < 1320 ? 0.85 : 1;
+      // 스마트폰(<768px)은 모바일 반응형 100% 유지, 태블릿·노트북(768~1319px)은 PC 언론사 잘림 방지를 위해 85% 자동 맞춤
+      const defaultZoom = (window.innerWidth >= 768 && window.innerWidth < 1320) ? 0.85 : 1;
       applyArticleViewerZoom(defaultZoom);
       if (iframe) iframe.src = url;
       modal.classList.remove('hidden');
@@ -4554,6 +4554,10 @@
             btn.addEventListener('click', () => {
               state.selectedKeywordId = btn.dataset.selectKw;
               renderKeywordDictionary();
+              if (window.innerWidth < 1024) {
+                const detailEl = document.getElementById('dict-detail-panel');
+                if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
             });
           });
         }
@@ -5006,7 +5010,7 @@ loadLocalState();
 
   <!-- In-Site Article / Reference Viewer Modal -->
   <div id="modal-article-viewer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-1 sm:p-2">
-    <div id="article-viewer-dialog" class="bg-white rounded-xl w-[97vw] max-w-[1600px] h-[95vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transition-all duration-150">
+    <div id="article-viewer-dialog" class="bg-white rounded-xl w-[97vw] max-w-[1600px] h-[94dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transition-all duration-150">
       <div class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-slate-200 bg-slate-50">
         <div class="min-w-0 flex-1">
           <div id="article-viewer-title" class="text-sm font-bold text-slate-900 truncate">관련 기사 보기</div>
@@ -5037,7 +5041,7 @@ loadLocalState();
           <span class="truncate">일부 언론사·공공사이트는 창 안 표시를 차단할 수 있습니다. 화면이 비어 있거나 좁으면 <strong>[전체 화면]</strong>·<strong>[배율]</strong> 또는 <strong>[새 탭에서 열기]</strong>를 이용해 주세요.</span>
         </div>
       </div>
-      <div id="article-viewer-frame-wrap" class="relative flex-1 w-full bg-white overflow-hidden">
+      <div id="article-viewer-frame-wrap" class="relative flex-1 w-full bg-white overflow-hidden" style="-webkit-overflow-scrolling:touch;">
         <iframe id="article-viewer-iframe" src="about:blank" title="관련 기사 뷰어" class="bg-white border-0 block" style="width:100%;height:100%;transform-origin:top left;" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
