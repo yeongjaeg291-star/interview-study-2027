@@ -328,40 +328,72 @@
       background: #ffffff;
       color: #0f172a;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    .print-year-page.print-orient-landscape {
+      aspect-ratio: 283 / 195;
+      min-height: 620px;
+    }
+    .print-year-page.print-orient-portrait {
+      aspect-ratio: 196 / 281;
+      max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
+      min-height: 920px;
+    }
+    .print-grid-1,
+    .print-grid-2-landscape,
+    .print-grid-2-portrait,
+    .print-grid-3-landscape,
+    .print-grid-3-portrait,
+    .print-grid-6-landscape,
+    .print-grid-6-portrait {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
     }
     .print-grid-1 {
       display: grid;
       grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
       gap: 12px;
     }
     .print-grid-2-landscape {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 1fr;
       gap: 10px;
     }
     .print-grid-2-portrait {
       display: grid;
       grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
     .print-grid-3-landscape {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: 1fr;
       gap: 9px;
     }
     .print-grid-3-portrait {
       display: grid;
       grid-template-columns: 1fr;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .print-grid-6-landscape {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 7px;
     }
     .print-grid-6-portrait {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .print-q-card {
@@ -372,8 +404,20 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      height: 100%;
+      min-height: 0;
+      box-sizing: border-box;
+      overflow: hidden;
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+    .print-q-card .print-card-body {
+      font-size: var(--card-fs, 11px);
+      line-height: var(--card-lh, 1.52);
+    }
+    .print-q-card .print-card-sub {
+      font-size: calc(var(--card-fs, 11px) * 0.94);
+      line-height: var(--card-lh, 1.52);
     }
     @media print {
       body.printing-handout {
@@ -396,6 +440,16 @@
         margin: 0 !important;
         box-shadow: none !important;
         border: 0 !important;
+        aspect-ratio: auto !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        width: 100% !important;
+      }
+      .print-year-page.print-orient-landscape {
+        height: 194mm !important;
+      }
+      .print-year-page.print-orient-portrait {
+        height: 281mm !important;
       }
       .print-year-page:last-child {
         page-break-after: auto;
@@ -6104,7 +6158,7 @@ loadLocalState();
               : `교과 2 · 비교과 2 · 공통 2 (총 ${qs.length}문항)`;
 
             pagesHtml.push(`
-              <section class="print-year-page rounded-xl border border-slate-300 shadow-sm p-4">
+              <section class="print-year-page print-orient-${printState.orient} rounded-xl border border-slate-300 shadow-sm p-4" data-per-page="${perPage}">
                 <div class="flex items-center justify-between border-b-2 border-slate-800 pb-1.5 mb-2.5">
                   <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${year}학년도</span>
@@ -6133,7 +6187,7 @@ loadLocalState();
                         : 'background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;';
 
                     return `
-                      <article class="print-q-card" style="padding:${meta.cardPad};gap:${meta.cardGap};">
+                      <article class="print-q-card" data-per-page="${perPage}" style="padding:${meta.cardPad};gap:${meta.cardGap};--card-fs:${meta.bodyFs};--card-lh:${meta.lh};">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
                           <div style="display:flex;align-items:center;gap:5px;min-width:0;">
                             <span style="padding:1px 6px;border-radius:4px;font-size:${meta.badgeFs};font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
@@ -6141,28 +6195,28 @@ loadLocalState();
                           </div>
                         </div>
                         ${opts.prompt ? `
-                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#334155;background:#f8fafc;padding:${meta.boxPad};border-radius:5px;">
+                          <div class="print-card-body" style="color:#334155;background:#f8fafc;padding:${meta.boxPad};border-radius:5px;">
                             <strong style="color:#0f172a;">[문제]</strong> ${escapeHtml(q.prompt)}
                             ${perPage === 1 && q.passage ? `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;color:#475569;white-space:pre-line;">${escapeHtml(q.passage)}</div>` : ''}
                           </div>
                         ` : ''}
                         ${opts.keywords ? `
-                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#4c1d95;background:#f5f3ff;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                          <div class="print-card-body" style="color:#4c1d95;background:#f5f3ff;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
                             <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? escapeHtml(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.answer ? `
-                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#0f172a;white-space:pre-line;">
+                          <div class="print-card-body" style="color:#0f172a;white-space:pre-line;">
                             <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? escapeHtml(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.ideas ? `
-                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#065f46;background:#ecfdf5;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                          <div class="print-card-body" style="color:#065f46;background:#ecfdf5;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
                             <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? escapeHtml(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.discussion && (saved.discussion?.trim() || comments.length > 0) ? `
-                          <div style="font-size:${meta.subFs};line-height:${meta.lh};color:#92400e;background:#fffbeb;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                          <div class="print-card-sub" style="color:#92400e;background:#fffbeb;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
                             <strong>[질문·논의]</strong> ${[saved.discussion?.trim(), ...comments.map(c => `${c.author}: ${c.content}`)].filter(Boolean).map(escapeHtml).join('\n')}
                           </div>
                         ` : ''}
@@ -6176,6 +6230,43 @@ loadLocalState();
         });
 
         return pagesHtml.join('');
+      }
+
+      function autoFitPrintPages(container) {
+        if (!container) return;
+        const boundsByPerPage = {
+          1: { max: 18.5, min: 10.5, lh: 1.64 },
+          2: { max: 15.5, min: 9.5, lh: 1.56 },
+          3: { max: 13.5, min: 8.8, lh: 1.50 },
+          6: { max: 11.5, min: 8.0, lh: 1.42 }
+        };
+        container.querySelectorAll('.print-q-card').forEach(card => {
+          const perPage = Number(card.dataset.perPage) || 6;
+          const b = boundsByPerPage[perPage] || boundsByPerPage[6];
+          const availH = card.clientHeight;
+          if (!availH || availH < 40) return;
+
+          // Binary search for the largest comfortable font size that fits cleanly without vertical overflow
+          let lo = b.min;
+          let hi = b.max;
+          let best = b.min;
+          card.style.setProperty('--card-lh', String(b.lh));
+          for (let iter = 0; iter < 10; iter++) {
+            const mid = Math.round(((lo + hi) / 2) * 10) / 10;
+            card.style.setProperty('--card-fs', mid + 'px');
+            if (card.scrollHeight <= availH - 2) {
+              best = mid;
+              lo = mid;
+            } else {
+              hi = mid;
+            }
+          }
+          // Slightly tighten line-height if still tight at min font size
+          card.style.setProperty('--card-fs', best.toFixed(1) + 'px');
+          if (card.scrollHeight > availH) {
+            card.style.setProperty('--card-lh', String(Math.max(1.26, b.lh - 0.14)));
+          }
+        });
       }
 
       function renderPrintModalUI() {
@@ -6253,6 +6344,7 @@ loadLocalState();
         const preview = document.getElementById('print-preview-container');
         if (preview) {
           preview.innerHTML = buildPrintHandoutHtml();
+          requestAnimationFrame(() => autoFitPrintPages(preview));
         }
       }
 
@@ -6298,6 +6390,27 @@ loadLocalState();
           document.head.appendChild(pageStyle);
         }
         pageStyle.textContent = `@page { size: A4 ${printState.orient}; margin: 7mm; }`;
+
+        // Measure and auto-fit card font sizes at true A4 printable dimensions before printing
+        const isLand = printState.orient === 'landscape';
+        root.style.position = 'fixed';
+        root.style.left = '-9999px';
+        root.style.top = '0';
+        root.style.display = 'block';
+        root.style.width = isLand ? '283mm' : '196mm';
+        root.querySelectorAll('.print-year-page').forEach(pg => {
+          pg.style.height = isLand ? '194mm' : '281mm';
+          pg.style.aspectRatio = 'auto';
+          pg.style.maxWidth = 'none';
+          pg.style.minHeight = '0';
+          pg.style.padding = '0';
+        });
+        autoFitPrintPages(root);
+        root.style.position = '';
+        root.style.left = '';
+        root.style.top = '';
+        root.style.display = '';
+        root.style.width = '';
 
         document.body.classList.add('printing-handout');
         const cleanup = () => {
