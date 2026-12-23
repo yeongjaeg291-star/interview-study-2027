@@ -329,12 +329,37 @@
       color: #0f172a;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .print-grid-landscape {
+    .print-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .print-grid-2-landscape {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .print-grid-2-portrait {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .print-grid-3-landscape {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .print-grid-3-portrait {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .print-grid-6-landscape {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
     }
-    .print-grid-portrait {
+    .print-grid-6-portrait {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
@@ -5988,7 +6013,8 @@ loadLocalState();
       const printState = {
         teacher: TEACHERS[0].id,
         years: [ALL_YEARS_DESC[0]],
-        orient: 'landscape'
+        orient: 'landscape',
+        perPage: 6
       };
 
       function getPrintOptions() {
@@ -6001,6 +6027,55 @@ loadLocalState();
         };
       }
 
+      function getPrintLayoutMeta(perPage, orient) {
+        if (perPage === 1) {
+          return {
+            gridCls: 'print-grid-1',
+            cardPad: '14px 16px',
+            cardGap: '8px',
+            badgeFs: '11.5px',
+            bodyFs: '12.5px',
+            subFs: '11.5px',
+            lh: '1.62',
+            boxPad: '7px 10px'
+          };
+        }
+        if (perPage === 2) {
+          return {
+            gridCls: orient === 'landscape' ? 'print-grid-2-landscape' : 'print-grid-2-portrait',
+            cardPad: '11px 13px',
+            cardGap: '6px',
+            badgeFs: '10.5px',
+            bodyFs: '11px',
+            subFs: '10.5px',
+            lh: '1.52',
+            boxPad: '5px 8px'
+          };
+        }
+        if (perPage === 3) {
+          return {
+            gridCls: orient === 'landscape' ? 'print-grid-3-landscape' : 'print-grid-3-portrait',
+            cardPad: '9px 11px',
+            cardGap: '5px',
+            badgeFs: '10px',
+            bodyFs: '10px',
+            subFs: '9.5px',
+            lh: '1.46',
+            boxPad: '4px 6px'
+          };
+        }
+        return {
+          gridCls: orient === 'landscape' ? 'print-grid-6-landscape' : 'print-grid-6-portrait',
+          cardPad: '7px 8px',
+          cardGap: '4px',
+          badgeFs: '9.5px',
+          bodyFs: '9px',
+          subFs: '8.5px',
+          lh: '1.4',
+          boxPad: '3px 5px'
+        };
+      }
+
       function buildPrintHandoutHtml() {
         const opts = getPrintOptions();
         const teacherId = printState.teacher;
@@ -6009,82 +6084,98 @@ loadLocalState();
           return '<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm font-semibold text-slate-500">인쇄할 연도를 1개 이상 선택해 주세요.</div>';
         }
         const trackOrder = { '교과': 1, '비교과': 2, '공통': 3 };
-        const gridCls = printState.orient === 'landscape' ? 'print-grid-landscape' : 'print-grid-portrait';
+        const perPage = [1, 2, 3, 6].includes(Number(printState.perPage)) ? Number(printState.perPage) : 6;
+        const meta = getPrintLayoutMeta(perPage, printState.orient);
 
-        return selectedYears.map(year => {
+        const pagesHtml = [];
+        selectedYears.forEach(year => {
           const qs = QUESTIONS
             .filter(q => q.year === year)
             .sort((a, b) => (trackOrder[a.track] || 9) - (trackOrder[b.track] || 9) || a.id.localeCompare(b.id));
 
-          return `
-            <section class="print-year-page rounded-xl border border-slate-300 shadow-sm p-4">
-              <div class="flex items-center justify-between border-b-2 border-slate-800 pb-1.5 mb-2.5">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${year}학년도</span>
-                  <h4 class="text-sm font-extrabold text-slate-900">평가원 2차 심층면접 단권화 정리 (${escapeHtml(teacherId)})</h4>
+          const chunks = [];
+          for (let i = 0; i < qs.length; i += perPage) {
+            chunks.push(qs.slice(i, i + perPage));
+          }
+
+          chunks.forEach((chunk, chunkIdx) => {
+            const pageLabel = chunks.length > 1
+              ? `${chunkIdx + 1}/${chunks.length}쪽 · A4당 ${perPage}문항`
+              : `교과 2 · 비교과 2 · 공통 2 (총 ${qs.length}문항)`;
+
+            pagesHtml.push(`
+              <section class="print-year-page rounded-xl border border-slate-300 shadow-sm p-4">
+                <div class="flex items-center justify-between border-b-2 border-slate-800 pb-1.5 mb-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${year}학년도</span>
+                    <h4 class="text-sm font-extrabold text-slate-900">평가원 2차 심층면접 단권화 정리 (${escapeHtml(teacherId)})</h4>
+                  </div>
+                  <div class="text-[10px] font-semibold text-slate-500">${pageLabel}</div>
                 </div>
-                <div class="text-[10px] font-semibold text-slate-500">교과 2 · 비교과 2 · 공통 2 (총 ${qs.length}문항)</div>
-              </div>
 
-              <div class="${gridCls}">
-                ${qs.map(q => {
-                  const rec = getQuestionRecord(q.id);
-                  const draft = getDraft(q.id, teacherId);
-                  const saved = rec.byTeacher[teacherId] || {};
-                  const entry = draft || saved;
-                  const sample = (typeof SAMPLE_ANSWERS !== 'undefined' && SAMPLE_ANSWERS[q.id]) ? SAMPLE_ANSWERS[q.id] : null;
-                  const yearKwOwner = (typeof YEAR_KEYWORD_OWNER !== 'undefined') ? YEAR_KEYWORD_OWNER[q.year] : null;
-                  const sharedKw = (!entry.keywords || !entry.keywords.trim()) && yearKwOwner && yearKwOwner !== teacherId
-                    ? (rec.byTeacher[yearKwOwner]?.keywords || '')
-                    : '';
-                  const finalKw = (entry.keywords && entry.keywords.trim()) ? entry.keywords.trim() : sharedKw.trim();
-                  const comments = getCommentsForQuestion(q.id, teacherId);
-                  const trackBadge = q.track === '교과'
-                    ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'
-                    : q.track === '비교과'
-                      ? 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;'
-                      : 'background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;';
+                <div class="${meta.gridCls}">
+                  ${chunk.map(q => {
+                    const rec = getQuestionRecord(q.id);
+                    const draft = getDraft(q.id, teacherId);
+                    const saved = rec.byTeacher[teacherId] || {};
+                    const entry = draft || saved;
+                    const sample = (typeof SAMPLE_ANSWERS !== 'undefined' && SAMPLE_ANSWERS[q.id]) ? SAMPLE_ANSWERS[q.id] : null;
+                    const yearKwOwner = (typeof YEAR_KEYWORD_OWNER !== 'undefined') ? YEAR_KEYWORD_OWNER[q.year] : null;
+                    const sharedKw = (!entry.keywords || !entry.keywords.trim()) && yearKwOwner && yearKwOwner !== teacherId
+                      ? (rec.byTeacher[yearKwOwner]?.keywords || '')
+                      : '';
+                    const finalKw = (entry.keywords && entry.keywords.trim()) ? entry.keywords.trim() : sharedKw.trim();
+                    const comments = getCommentsForQuestion(q.id, teacherId);
+                    const trackBadge = q.track === '교과'
+                      ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'
+                      : q.track === '비교과'
+                        ? 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;'
+                        : 'background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;';
 
-                  return `
-                    <article class="print-q-card">
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">
-                        <div style="display:flex;align-items:center;gap:4px;min-width:0;">
-                          <span style="padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
-                          ${sample?.topic ? `<span style="font-size:9.5px;font-weight:700;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${escapeHtml(sample.topic)}</span>` : ''}
+                    return `
+                      <article class="print-q-card" style="padding:${meta.cardPad};gap:${meta.cardGap};">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
+                          <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                            <span style="padding:1px 6px;border-radius:4px;font-size:${meta.badgeFs};font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
+                            ${sample?.topic ? `<span style="font-size:${meta.badgeFs};font-weight:700;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${escapeHtml(sample.topic)}</span>` : ''}
+                          </div>
                         </div>
-                      </div>
-                      ${opts.prompt ? `
-                        <div style="font-size:9px;line-height:1.35;color:#334155;background:#f8fafc;padding:3px 5px;border-radius:4px;">
-                          <strong style="color:#0f172a;">[문제]</strong> ${escapeHtml(q.prompt)}
-                        </div>
-                      ` : ''}
-                      ${opts.keywords ? `
-                        <div style="font-size:9px;line-height:1.38;color:#4c1d95;background:#f5f3ff;padding:3px 5px;border-radius:4px;white-space:pre-line;">
-                          <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? escapeHtml(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
-                        </div>
-                      ` : ''}
-                      ${opts.answer ? `
-                        <div style="font-size:9px;line-height:1.4;color:#0f172a;white-space:pre-line;">
-                          <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? escapeHtml(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
-                        </div>
-                      ` : ''}
-                      ${opts.ideas ? `
-                        <div style="font-size:9px;line-height:1.38;color:#065f46;background:#ecfdf5;padding:3px 5px;border-radius:4px;white-space:pre-line;">
-                          <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? escapeHtml(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
-                        </div>
-                      ` : ''}
-                      ${opts.discussion && (saved.discussion?.trim() || comments.length > 0) ? `
-                        <div style="font-size:8.5px;line-height:1.35;color:#92400e;background:#fffbeb;padding:3px 5px;border-radius:4px;white-space:pre-line;">
-                          <strong>[질문·논의]</strong> ${[saved.discussion?.trim(), ...comments.map(c => `${c.author}: ${c.content}`)].filter(Boolean).map(escapeHtml).join('\n')}
-                        </div>
-                      ` : ''}
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            </section>
-          `;
-        }).join('');
+                        ${opts.prompt ? `
+                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#334155;background:#f8fafc;padding:${meta.boxPad};border-radius:5px;">
+                            <strong style="color:#0f172a;">[문제]</strong> ${escapeHtml(q.prompt)}
+                            ${perPage === 1 && q.passage ? `<div style="margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;color:#475569;white-space:pre-line;">${escapeHtml(q.passage)}</div>` : ''}
+                          </div>
+                        ` : ''}
+                        ${opts.keywords ? `
+                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#4c1d95;background:#f5f3ff;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                            <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? escapeHtml(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
+                          </div>
+                        ` : ''}
+                        ${opts.answer ? `
+                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#0f172a;white-space:pre-line;">
+                            <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? escapeHtml(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                          </div>
+                        ` : ''}
+                        ${opts.ideas ? `
+                          <div style="font-size:${meta.bodyFs};line-height:${meta.lh};color:#065f46;background:#ecfdf5;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                            <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? escapeHtml(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                          </div>
+                        ` : ''}
+                        ${opts.discussion && (saved.discussion?.trim() || comments.length > 0) ? `
+                          <div style="font-size:${meta.subFs};line-height:${meta.lh};color:#92400e;background:#fffbeb;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
+                            <strong>[질문·논의]</strong> ${[saved.discussion?.trim(), ...comments.map(c => `${c.author}: ${c.content}`)].filter(Boolean).map(escapeHtml).join('\n')}
+                          </div>
+                        ` : ''}
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </section>
+            `);
+          });
+        });
+
+        return pagesHtml.join('');
       }
 
       function renderPrintModalUI() {
@@ -6114,6 +6205,25 @@ loadLocalState();
           btn.classList.toggle('text-slate-700', !active);
           btn.classList.toggle('border-slate-200', !active);
         });
+
+        document.querySelectorAll('.btn-print-perpage').forEach(btn => {
+          const active = Number(btn.dataset.printPerpage) === Number(printState.perPage);
+          btn.classList.toggle('bg-violet-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-violet-600', active);
+          btn.classList.toggle('bg-white', !active);
+          btn.classList.toggle('text-slate-700', !active);
+          btn.classList.toggle('border-slate-200', !active);
+        });
+
+        const pageCountEl = document.getElementById('print-total-pages-badge');
+        if (pageCountEl) {
+          const perPage = Number(printState.perPage) || 6;
+          const totalPages = printState.years.length * Math.ceil(6 / perPage);
+          pageCountEl.textContent = printState.years.length > 0
+            ? `총 ${totalPages}장 (연도당 ${Math.ceil(6 / perPage)}장)`
+            : '연도 미선택';
+        }
 
         const yWrap = document.getElementById('print-year-btns');
         if (yWrap) {
@@ -6211,6 +6321,12 @@ loadLocalState();
       document.querySelectorAll('.btn-print-orient').forEach(btn => {
         btn.addEventListener('click', () => {
           printState.orient = btn.dataset.printOrient || 'landscape';
+          renderPrintModalUI();
+        });
+      });
+      document.querySelectorAll('.btn-print-perpage').forEach(btn => {
+        btn.addEventListener('click', () => {
+          printState.perPage = parseInt(btn.dataset.printPerpage, 10) || 6;
           renderPrintModalUI();
         });
       });
@@ -6364,8 +6480,8 @@ loadLocalState();
         <div class="flex items-center gap-2">
           <i data-lucide="printer" class="w-4 h-4 text-emerald-600"></i>
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">시험장 직전 단권화 인쇄 (연도·선생님별 1장 6문항)</h3>
-            <p class="text-[11px] text-slate-500">선택한 연도마다 교과 2 + 비교과 2 + 공통 2 총 6문항이 A4 1장에 깔끔하게 정리됩니다.</p>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">시험장 직전 단권화 인쇄 (연도·선생님별 맞춤 배치)</h3>
+            <p class="text-[11px] text-slate-500">A4 1장당 1문항·2문항·3문항·6문항 중 원하는 밀도로 연도별 단권화 인쇄 및 PDF 저장이 가능합니다.</p>
           </div>
         </div>
         <button type="button" id="btn-close-print-sheet" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition">
@@ -6380,10 +6496,17 @@ loadLocalState();
             <div id="print-teacher-btns" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div>
-            <div class="text-xs font-bold text-slate-700 mb-1.5">2. 용지 방향 (1장 = 1개 연도 6문항)</div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-print-orient="landscape" class="btn-print-orient px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A4 가로 2×3 (추천)</button>
-              <button type="button" data-print-orient="portrait" class="btn-print-orient px-2.5 py-1.5 rounded-lg text-xs font-bold border transition">A4 세로 3×2</button>
+            <div class="text-xs font-bold text-slate-700 mb-1.5">2. A4 1장당 문항 수 & 용지 방향</div>
+            <div class="flex flex-wrap gap-1.5 mb-1.5">
+              <button type="button" data-print-perpage="1" class="btn-print-perpage px-2.5 py-1 rounded-lg text-xs font-bold border transition">1문항</button>
+              <button type="button" data-print-perpage="2" class="btn-print-perpage px-2.5 py-1 rounded-lg text-xs font-bold border transition">2문항</button>
+              <button type="button" data-print-perpage="3" class="btn-print-perpage px-2.5 py-1 rounded-lg text-xs font-bold border transition">3문항</button>
+              <button type="button" data-print-perpage="6" class="btn-print-perpage px-2.5 py-1 rounded-lg text-xs font-bold border transition">6문항 (한눈에)</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-print-orient="landscape" class="btn-print-orient px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">A4 가로</button>
+              <button type="button" data-print-orient="portrait" class="btn-print-orient px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">A4 세로</button>
+              <span id="print-total-pages-badge" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">총 1장</span>
             </div>
           </div>
           <div>
