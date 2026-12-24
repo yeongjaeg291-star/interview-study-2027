@@ -6190,8 +6190,8 @@ loadLocalState();
                       <article class="print-q-card" data-per-page="${perPage}" style="padding:${meta.cardPad};gap:${meta.cardGap};--card-fs:${meta.bodyFs};--card-lh:${meta.lh};">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #e2e8f0;padding-bottom:4px;">
                           <div style="display:flex;align-items:center;gap:5px;min-width:0;">
-                            <span style="padding:1px 6px;border-radius:4px;font-size:${meta.badgeFs};font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
-                            ${sample?.topic ? `<span style="font-size:${meta.badgeFs};font-weight:700;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${escapeHtml(sample.topic)}</span>` : ''}
+                            <span style="padding:2px 7px;border-radius:4px;font-size:calc(var(--card-fs, 11px) * 0.86);font-weight:800;white-space:nowrap;${trackBadge}">${escapeHtml(q.track)} ${escapeHtml(q.type)}</span>
+                            ${sample?.topic ? `<span style="font-size:calc(var(--card-fs, 11px) * 0.86);font-weight:700;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${escapeHtml(sample.topic)}</span>` : ''}
                           </div>
                         </div>
                         ${opts.prompt ? `
@@ -6232,39 +6232,52 @@ loadLocalState();
         return pagesHtml.join('');
       }
 
-      function autoFitPrintPages(container) {
+      function autoFitPrintPages(container, forPrint = false) {
         if (!container) return;
         const boundsByPerPage = {
-          1: { max: 18.5, min: 10.5, lh: 1.64 },
-          2: { max: 15.5, min: 9.5, lh: 1.56 },
-          3: { max: 13.5, min: 8.8, lh: 1.50 },
-          6: { max: 11.5, min: 8.0, lh: 1.42 }
+          1: { max: 24.0, min: 10.5, lh: 1.58 },
+          2: { max: 19.0, min: 9.0, lh: 1.52 },
+          3: { max: 16.0, min: 8.2, lh: 1.46 },
+          6: { max: 13.5, min: 7.5, lh: 1.38 }
         };
+        const safetyMargin = forPrint ? 10 : 4;
         container.querySelectorAll('.print-q-card').forEach(card => {
           const perPage = Number(card.dataset.perPage) || 6;
           const b = boundsByPerPage[perPage] || boundsByPerPage[6];
           const availH = card.clientHeight;
           if (!availH || availH < 40) return;
 
-          // Binary search for the largest comfortable font size that fits cleanly without vertical overflow
+          const cs = window.getComputedStyle(card);
+          const padBottom = parseFloat(cs.paddingBottom) || 8;
+
+          const fitsCard = () => {
+            if (card.scrollHeight > card.clientHeight + 1) return false;
+            const lastEl = card.lastElementChild;
+            if (!lastEl) return true;
+            const cardRect = card.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            return lastRect.bottom <= (cardRect.bottom - padBottom - safetyMargin);
+          };
+
+          // Binary search for the largest readable font size that fills the card cleanly without clipping
           let lo = b.min;
           let hi = b.max;
           let best = b.min;
           card.style.setProperty('--card-lh', String(b.lh));
-          for (let iter = 0; iter < 10; iter++) {
+          for (let iter = 0; iter < 12; iter++) {
             const mid = Math.round(((lo + hi) / 2) * 10) / 10;
             card.style.setProperty('--card-fs', mid + 'px');
-            if (card.scrollHeight <= availH - 2) {
+            if (fitsCard()) {
               best = mid;
               lo = mid;
             } else {
               hi = mid;
             }
           }
-          // Slightly tighten line-height if still tight at min font size
           card.style.setProperty('--card-fs', best.toFixed(1) + 'px');
-          if (card.scrollHeight > availH) {
-            card.style.setProperty('--card-lh', String(Math.max(1.26, b.lh - 0.14)));
+          // If still overflowing at min font size, gently tighten line-height
+          if (card.scrollHeight > card.clientHeight + 1) {
+            card.style.setProperty('--card-lh', String(Math.max(1.24, b.lh - 0.14)));
           }
         });
       }
@@ -6357,13 +6370,13 @@ loadLocalState();
         } else if (printState.years.length === 0) {
           printState.years = [ALL_YEARS_DESC[0]];
         }
-        renderPrintModalUI();
         const modal = document.getElementById('modal-print-sheet');
         if (modal) {
           modal.classList.remove('hidden');
           modal.classList.add('flex');
           if (window.lucide) lucide.createIcons();
         }
+        renderPrintModalUI();
       }
 
       function closePrintSheetModal() {
@@ -6405,7 +6418,7 @@ loadLocalState();
           pg.style.minHeight = '0';
           pg.style.padding = '0';
         });
-        autoFitPrintPages(root);
+        autoFitPrintPages(root, true);
         root.style.position = '';
         root.style.left = '';
         root.style.top = '';
