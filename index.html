@@ -4173,18 +4173,84 @@
       const teacher = getActiveTeacherObj();
       const topicMode = isTopicTab();
 
+      const isDiscMode = state.statusFilter === 'hasDiscussion';
+      const buildDiscBannerHtml = () => {
+        if (!isDiscMode) return '';
+        const discBase = QUESTIONS.filter(q => {
+          if (state.trackFilter !== '전체' && q.track !== state.trackFilter) return false;
+          if (topicMode && state.topicFilter !== '전체' && !getQuestionTopics(q.id).includes(state.topicFilter)) return false;
+          return hasAnyDiscussionForQuestion(q.id);
+        });
+        const yearScopePills = ['전체', ...YEARS].map(yr => {
+          const cnt = yr === '전체'
+            ? discBase.length
+            : discBase.filter(q => q.year === Number(yr)).length;
+          const active = String(state.yearFilter) === String(yr);
+          const cls = active
+            ? 'bg-amber-600 text-white border-amber-700 shadow-xs'
+            : cnt > 0
+              ? 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+              : 'bg-white/60 text-amber-700/50 border-amber-200/70 hover:bg-amber-100/60';
+          return `
+            <button type="button" data-disc-year="${yr}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition ${cls}">
+              <span>${yr === '전체' ? '전체 연도' : yr}</span>
+              <span class="text-[11px] ${active ? 'text-amber-100' : cnt > 0 ? 'text-amber-600' : 'text-amber-400'}">${cnt}</span>
+            </button>
+          `;
+        }).join('');
+        const scopeLabel = [
+          state.yearFilter === '전체' ? '전체 연도' : `${state.yearFilter}년`,
+          state.trackFilter !== '전체' ? state.trackFilter : ''
+        ].filter(Boolean).join(' · ');
+        return `
+          <div class="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span>현재 <strong>질문·논의 모아보기</strong> 중입니다 (${scopeLabel} · ${items.length}문항 표시)</span>
+              </div>
+              <button type="button" data-clear-discussion-filter class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                <span>모아보기 해제</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-200/80">
+              <span class="text-[11px] font-bold text-amber-800 mr-1">연도별 좁혀보기:</span>
+              ${yearScopePills}
+            </div>
+          </div>
+        `;
+      };
+      const discBannerHtml = buildDiscBannerHtml();
+
+      const bindDiscYearButtons = () => {
+        container.querySelectorAll('button[data-disc-year]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.yearFilter = btn.dataset.discYear;
+            renderFilters();
+            renderBanner();
+            renderQuestions();
+            renderQuickWing();
+          });
+        });
+      };
+
       if (items.length === 0) {
-        const isDiscMode = state.statusFilter === 'hasDiscussion';
-        container.innerHTML = `
+        container.innerHTML = discBannerHtml + `
           <div class="bg-white rounded-2xl border ${isDiscMode ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200'} p-10 text-center space-y-3">
             <i data-lucide="${isDiscMode ? 'message-circle-question' : 'file-search'}" class="w-8 h-8 ${isDiscMode ? 'text-amber-400' : 'text-slate-300'} mx-auto"></i>
             <p class="text-sm font-bold text-slate-800">
-              ${isDiscMode ? '현재 선택한 조건에는 질문·논의가 작성된 문항이 없습니다.' : '조건에 맞는 문항이 없습니다.'}
+              ${isDiscMode ? `${state.yearFilter === '전체' ? '현재 선택한 조건에는' : `${state.yearFilter}년에는`} 질문·논의가 작성된 문항이 없습니다.` : '조건에 맞는 문항이 없습니다.'}
             </p>
             <p class="text-xs font-medium text-slate-600">
-              ${isDiscMode ? '상단 또는 왼쪽 날개의 [질문·논의 모아보기]가 켜져 있어 해당 문항만 표시 중입니다.' : '분류·연도 필터나 검색어를 초기화해 보세요.'}
+              ${isDiscMode ? '위 연도별 버튼에서 다른 연도를 선택하거나 질문·논의 모아보기를 해제해 보세요.' : '분류·연도 필터나 검색어를 초기화해 보세요.'}
             </p>
             <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+              ${isDiscMode && state.yearFilter !== '전체' ? `
+                <button type="button" data-disc-year="전체" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 transition shadow-xs">
+                  <span>전체 연도 질문·논의 보기</span>
+                </button>
+              ` : ''}
               ${isDiscMode ? `
                 <button type="button" data-clear-discussion-filter class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition shadow-xs">
                   <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
@@ -4198,6 +4264,7 @@
             </div>
           </div>
         `;
+        bindDiscYearButtons();
         container.querySelectorAll('button[data-clear-discussion-filter]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.statusFilter = 'all';
@@ -4223,19 +4290,6 @@
         if (window.lucide) lucide.createIcons();
         return;
       }
-
-      const discBannerHtml = state.statusFilter === 'hasDiscussion' ? `
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-xs">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
-            <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600 shrink-0"></i>
-            <span>현재 <strong>질문·논의 모아보기</strong> 중입니다 (${items.length}문항 표시)</span>
-          </div>
-          <button type="button" data-clear-discussion-filter class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            <span>모아보기 해제</span>
-          </button>
-        </div>
-      ` : '';
 
       container.innerHTML = discBannerHtml + items.map(q => {
         const rec = getQuestionRecord(q.id);
@@ -4631,6 +4685,7 @@
       });
 
       // Clear discussion filter banner button
+      bindDiscYearButtons();
       container.querySelectorAll('button[data-clear-discussion-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.statusFilter = 'all';
@@ -4987,11 +5042,15 @@
     }
 
     function renderQuickWing() {
+      const isDiscOnlyNow = state.statusFilter === 'hasDiscussion';
+      const wingPool = isDiscOnlyNow
+        ? QUESTIONS.filter(q => hasAnyDiscussionForQuestion(q.id))
+        : QUESTIONS;
       const trackOptions = [
-        { id: '전체', label: '전체', count: QUESTIONS.length },
-        { id: '교과', label: '교과', count: QUESTIONS.filter(q => q.track === '교과').length },
-        { id: '비교과', label: '비교과', count: QUESTIONS.filter(q => q.track === '비교과').length },
-        { id: '공통', label: '공통', count: QUESTIONS.filter(q => q.track === '공통').length }
+        { id: '전체', label: '전체', count: wingPool.length },
+        { id: '교과', label: '교과', count: wingPool.filter(q => q.track === '교과').length },
+        { id: '비교과', label: '비교과', count: wingPool.filter(q => q.track === '비교과').length },
+        { id: '공통', label: '공통', count: wingPool.filter(q => q.track === '공통').length }
       ];
 
       const buildTrackBtns = () => trackOptions.map(opt => {
@@ -5005,7 +5064,7 @@
             active ? activeCls + ' shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
           }">
             <span>${opt.label}</span>
-            <span class="text-[11px] ${active ? 'text-white/90' : 'text-slate-500'}">${opt.count}</span>
+            <span class="text-[11px] ${active ? 'text-white/90' : isDiscOnlyNow && opt.count > 0 ? 'text-amber-600' : 'text-slate-500'}">${opt.count}</span>
           </button>
         `;
       }).join('');
@@ -5014,14 +5073,20 @@
       const buildYearBtns = () => yearOptions.map(yr => {
         const active = String(state.yearFilter) === String(yr);
         const owner = yr === '전체' ? '' : getYearKeywordOwner(yr);
+        const discCnt = isDiscOnlyNow
+          ? (yr === '전체' ? wingPool.length : wingPool.filter(q => q.year === Number(yr)).length)
+          : null;
         return `
           <button type="button" data-wing-year="${yr}" class="flex flex-col items-center justify-center px-2 py-1.5 rounded-lg text-xs font-bold border transition ${
             active
-              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              ? (isDiscOnlyNow ? 'bg-amber-600 text-white border-amber-700 shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
+              : (isDiscOnlyNow && discCnt === 0 ? 'bg-slate-50/70 text-slate-400 border-slate-200/70 hover:bg-slate-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100')
           }">
             <span>${yr === '전체' ? '전체' : yr}</span>
-            ${owner ? `<span class="text-[10px] font-semibold ${active ? 'text-violet-200' : 'text-violet-600'}">${owner}</span>` : ''}
+            ${isDiscOnlyNow
+              ? `<span class="text-[10px] font-bold ${active ? 'text-amber-100' : discCnt > 0 ? 'text-amber-600' : 'text-slate-400'}">${discCnt}건</span>`
+              : (owner ? `<span class="text-[10px] font-semibold ${active ? 'text-violet-200' : 'text-violet-600'}">${owner}</span>` : '')
+            }
           </button>
         `;
       }).join('');
@@ -5107,8 +5172,6 @@
 
       document.querySelectorAll('button[data-wing-track]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const wasDisc = state.statusFilter === 'hasDiscussion';
-          if (wasDisc) state.statusFilter = 'all';
           state.trackFilter = btn.dataset.wingTrack;
           renderFilters();
           renderBanner();
@@ -5116,14 +5179,11 @@
           renderQuickWing();
           closeMobileWing();
           scrollToQuestionsTop();
-          if (wasDisc) showToast('질문·논의 모아보기를 해제하고 선택한 분류를 표시합니다.');
         });
       });
 
       document.querySelectorAll('button[data-wing-year]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const wasDisc = state.statusFilter === 'hasDiscussion';
-          if (wasDisc) state.statusFilter = 'all';
           state.yearFilter = btn.dataset.wingYear;
           renderFilters();
           renderBanner();
@@ -5131,7 +5191,6 @@
           renderQuickWing();
           closeMobileWing();
           scrollToQuestionsTop();
-          if (wasDisc) showToast(`질문·논의 모아보기를 해제하고 ${btn.dataset.wingYear === '전체' ? '전체 연도' : btn.dataset.wingYear + '년'} 문항을 표시합니다.`);
         });
       });
 
