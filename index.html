@@ -289,35 +289,105 @@
     html[data-theme="dark"] .hover\:bg-slate-100:hover,
     html[data-theme="dark"] .hover\:bg-slate-200:hover { background-color: #2f3a4f !important; }
 
-    /* Keyword Dictionary Inline Links & Live Chips */
+    /* Keyword Dictionary Inline Links (형광펜 하이라이트) & Live Chips */
     .kw-inline-link {
       display: inline;
-      padding: 0 2px;
-      margin: 0;
+      padding: 0 3px;
+      margin: 0 0.5px;
       border: 0;
-      border-bottom: 1.5px dashed #10b981;
-      background: rgba(16, 185, 129, 0.09);
-      color: #065f46;
+      border-bottom: 1.5px solid #eab308;
+      background: linear-gradient(transparent 14%, #fef08a 14%, #fef08a 94%, transparent 94%);
+      color: #713f12;
       font: inherit;
-      font-weight: 600;
+      font-weight: 700;
       line-height: inherit;
       border-radius: 3px;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
       text-align: left;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
     .kw-inline-link:hover {
-      background: rgba(16, 185, 129, 0.22);
-      color: #064e3b;
+      background: #fde047;
+      color: #422006;
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.45);
     }
     [data-theme="dark"] .kw-inline-link {
-      background: rgba(16, 185, 129, 0.2);
-      border-bottom-color: #34d399;
-      color: #6ee7b7 !important;
+      background: rgba(250, 204, 21, 0.28);
+      border-bottom-color: #facc15;
+      color: #fef08a !important;
     }
     [data-theme="dark"] .kw-inline-link:hover {
-      background: rgba(16, 185, 129, 0.34);
-      color: #a7f3d0 !important;
+      background: rgba(250, 204, 21, 0.44);
+      color: #fef9c3 !important;
+    }
+    @media print {
+      .kw-inline-link {
+        background: #fef9c3 !important;
+        border-bottom: 1px solid #eab308 !important;
+        color: #1e293b !important;
+        padding: 0 2px !important;
+      }
+    }
+    .kw-ta-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .kw-ta-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      color: transparent;
+      border: 1px solid transparent;
+      box-sizing: border-box;
+      overflow: hidden;
+      font-family: inherit;
+    }
+    .kw-ta-backdrop mark.kw-ta-mark {
+      color: transparent;
+      background: linear-gradient(transparent 14%, #fef08a 14%, #fef08a 94%, transparent 94%);
+      border-radius: 3px;
+      box-shadow: inset 0 -1.5px 0 #eab308;
+      padding: 0;
+      margin: 0;
+    }
+    .kw-ta-input,
+    html[data-theme="light"] textarea.kw-ta-input,
+    html[data-theme="light"] textarea.kw-ta-input:focus,
+    html[data-theme="dark"] textarea.kw-ta-input,
+    html[data-theme="dark"] textarea.kw-ta-input:focus {
+      position: relative;
+      z-index: 2;
+      display: block;
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+    html[data-theme="light"] textarea.kw-ta-input {
+      caret-color: #0f172a;
+    }
+    html[data-theme="light"] .kw-ta-wrap {
+      background-color: #f7f8fa !important;
+    }
+    html[data-theme="light"] .kw-ta-wrap:focus-within {
+      background-color: #fdfefe !important;
+    }
+    html[data-theme="dark"] .kw-ta-wrap {
+      background-color: #131822 !important;
+    }
+    html[data-theme="dark"] .kw-ta-wrap:focus-within {
+      background-color: #161c28 !important;
+    }
+    html[data-theme="dark"] .kw-ta-backdrop mark.kw-ta-mark {
+      background: rgba(250, 204, 21, 0.32);
+      box-shadow: inset 0 -1.5px 0 #facc15;
+    }
+    html[data-theme="dark"] textarea.kw-ta-input {
+      caret-color: #f1f5f9;
     }
 
     /* Dedicated Print Handout (연도·선생님별 1장 6문항 단권화) */
@@ -3214,8 +3284,8 @@
       const found = findMatchedKeywordsInText(rawText);
       if (found.length === 0) return '';
       return `
-        <span class="text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1 mr-0.5">
-          <i data-lucide="book-open" class="w-3 h-3"></i>
+        <span class="text-[11px] font-bold text-amber-800 inline-flex items-center gap-1 mr-0.5">
+          <i data-lucide="highlighter" class="w-3 h-3 text-amber-600"></i>
           <span>사전 연결:</span>
         </span>
         ${found.map(({ kw, matchedText }) => {
@@ -3223,17 +3293,41 @@
           const normMatch = (matchedText || '').replace(/[\s·\-\/]+/g, '').toLowerCase();
           const showMatchedHint = matchedText && normMatch !== normTerm && matchedText.length <= 16;
           return `
-            <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition" title="본문 '${escapeHtml(matchedText)}' → ${escapeHtml(kw.term)} 뜻 바로 보기">
+            <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-yellow-100 hover:bg-yellow-200 text-amber-950 border border-amber-300 transition" title="본문 '${escapeHtml(matchedText)}' → ${escapeHtml(kw.term)} 뜻 바로 보기">
               <span>${escapeHtml(kw.term)}</span>
-              ${showMatchedHint ? `<span class="text-[10px] font-medium text-emerald-600/90">(${escapeHtml(matchedText)})</span>` : ''}
+              ${showMatchedHint ? `<span class="text-[10px] font-semibold text-amber-700">(${escapeHtml(matchedText)})</span>` : ''}
             </button>
           `;
         }).join('')}
       `;
     }
 
+    function buildTextareaHighlightHtml(rawText) {
+      const text = String(rawText || '');
+      if (!text) return '\u200b';
+      const ranges = collectKeywordRanges(text);
+      if (ranges.length === 0) return escapeHtml(text) + (text.endsWith('\n') ? '\u200b' : '');
+      let out = '';
+      let lastIdx = 0;
+      for (const r of ranges) {
+        if (r.start < lastIdx) continue;
+        out += escapeHtml(text.slice(lastIdx, r.start));
+        out += `<mark class="kw-ta-mark">${escapeHtml(text.slice(r.start, r.end))}</mark>`;
+        lastIdx = r.end;
+      }
+      out += escapeHtml(text.slice(lastIdx));
+      if (text.endsWith('\n')) out += '\u200b';
+      return out;
+    }
+
     function refreshKeywordStripForTextarea(ta) {
       if (!ta || !ta.id) return;
+      const backdrop = document.querySelector(`[data-kw-backdrop-for="${ta.id}"]`);
+      if (backdrop) {
+        backdrop.innerHTML = buildTextareaHighlightHtml(ta.value);
+        backdrop.scrollTop = ta.scrollTop;
+        backdrop.scrollLeft = ta.scrollLeft;
+      }
       const strip = document.querySelector(`[data-kw-strip-for="${ta.id}"]`);
       if (!strip) return;
       const chipsHtml = renderMatchedKeywordChipsHtml(ta.value);
@@ -4401,15 +4495,15 @@
 
             <!-- Question Body -->
             <div class="p-5 space-y-4">
-              <p class="text-[16px] sm:text-[17px] font-bold text-slate-950 leading-relaxed">${escapeHtml(q.prompt)}</p>
+              <p class="text-[16px] sm:text-[17px] font-bold text-slate-950 leading-relaxed">${linkDictionaryKeywords(q.prompt)}</p>
 
               ${q.passage ? `
-                <div class="${passageClass} rounded-xl p-4 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(q.passage)}</div>
+                <div class="${passageClass} rounded-xl p-4 text-[15px] font-medium text-slate-900 leading-relaxed whitespace-pre-line">${linkDictionaryKeywords(q.passage)}</div>
               ` : ''}
 
               ${q.subQuestions && q.subQuestions.length > 0 ? `
                 <div class="space-y-1.5 pl-1">
-                  ${q.subQuestions.map(sq => `<p class="text-[15px] font-semibold text-slate-900 leading-relaxed">${escapeHtml(sq)}</p>`).join('')}
+                  ${q.subQuestions.map(sq => `<p class="text-[15px] font-semibold text-slate-900 leading-relaxed">${linkDictionaryKeywords(sq)}</p>`).join('')}
                 </div>
               ` : ''}
 
@@ -4484,14 +4578,17 @@
                         <span>사전 키워드 삽입</span>
                       </button>
                     </div>
-                    <textarea
-                      id="ans-main-${q.id}"
-                      data-draft-qid="${q.id}"
-                      data-draft-writer="${activeWriter}"
-                      rows="4"
-                      placeholder="${activeWriter}이 생각하는 면접 답변을 자유롭게 작성해 보세요..."
-                      class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-slate-50/70 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
-                    >${escapeHtml(displayEntry.myAnswer || '')}</textarea>
+                    <div class="kw-ta-wrap rounded-xl bg-slate-50/70 focus-within:bg-white transition">
+                      <div class="kw-ta-backdrop p-3 text-[15px] font-medium leading-relaxed" data-kw-backdrop-for="ans-main-${q.id}" aria-hidden="true">${buildTextareaHighlightHtml(displayEntry.myAnswer || '')}</div>
+                      <textarea
+                        id="ans-main-${q.id}"
+                        data-draft-qid="${q.id}"
+                        data-draft-writer="${activeWriter}"
+                        rows="4"
+                        placeholder="${activeWriter}이 생각하는 면접 답변을 자유롭게 작성해 보세요..."
+                        class="kw-ta-input w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed transition overflow-hidden resize-none"
+                      >${escapeHtml(displayEntry.myAnswer || '')}</textarea>
+                    </div>
                     <div data-kw-strip-for="ans-main-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.myAnswer || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.myAnswer || '')}</div>
                   </div>
 
@@ -4537,14 +4634,17 @@
                           </div>
                         </div>
                       ` : ''}
-                      <textarea
-                        id="ans-kw-${q.id}"
-                        data-draft-qid="${q.id}"
-                        data-draft-writer="${activeWriter}"
-                        rows="3"
-                        placeholder="${yearKwOwner && yearKwOwner !== activeWriter ? `${q.year}년 키워드 담당(${yearKwOwner}) 정리를 참고하거나, 추가 메모가 필요할 때만 적어보세요...` : '예시답안에서 꼭 챙겨야 할 핵심 키워드를 정리해 보세요...'}"
-                        class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-violet-50/40 border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
-                      >${escapeHtml(displayEntry.keywords || '')}</textarea>
+                      <div class="kw-ta-wrap rounded-xl bg-violet-50/40 focus-within:bg-white transition">
+                        <div class="kw-ta-backdrop p-3 text-[15px] font-medium leading-relaxed" data-kw-backdrop-for="ans-kw-${q.id}" aria-hidden="true">${buildTextareaHighlightHtml(displayEntry.keywords || '')}</div>
+                        <textarea
+                          id="ans-kw-${q.id}"
+                          data-draft-qid="${q.id}"
+                          data-draft-writer="${activeWriter}"
+                          rows="3"
+                          placeholder="${yearKwOwner && yearKwOwner !== activeWriter ? `${q.year}년 키워드 담당(${yearKwOwner}) 정리를 참고하거나, 추가 메모가 필요할 때만 적어보세요...` : '예시답안에서 꼭 챙겨야 할 핵심 키워드를 정리해 보세요...'}"
+                          class="kw-ta-input w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 border border-violet-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 leading-relaxed transition overflow-hidden resize-none"
+                        >${escapeHtml(displayEntry.keywords || '')}</textarea>
+                      </div>
                       <div data-kw-strip-for="ans-kw-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.keywords || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.keywords || '')}</div>
                     </div>
                     <div>
@@ -4555,14 +4655,17 @@
                           <span>사전 삽입</span>
                         </button>
                       </div>
-                      <textarea
-                        id="ans-idea-${q.id}"
-                        data-draft-qid="${q.id}"
-                        data-draft-writer="${activeWriter}"
-                        rows="3"
-                        placeholder="답이 될 수 있는 다른 관점, 시책 키워드, 추가 아이디어를 적어보세요..."
-                        class="w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white leading-relaxed transition overflow-hidden resize-none"
-                      >${escapeHtml(displayEntry.ideas || '')}</textarea>
+                      <div class="kw-ta-wrap rounded-xl bg-emerald-50/40 focus-within:bg-white transition">
+                        <div class="kw-ta-backdrop p-3 text-[15px] font-medium leading-relaxed" data-kw-backdrop-for="ans-idea-${q.id}" aria-hidden="true">${buildTextareaHighlightHtml(displayEntry.ideas || '')}</div>
+                        <textarea
+                          id="ans-idea-${q.id}"
+                          data-draft-qid="${q.id}"
+                          data-draft-writer="${activeWriter}"
+                          rows="3"
+                          placeholder="답이 될 수 있는 다른 관점, 시책 키워드, 추가 아이디어를 적어보세요..."
+                          class="kw-ta-input w-full p-3 text-[15px] font-medium text-slate-900 placeholder:text-slate-500 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed transition overflow-hidden resize-none"
+                        >${escapeHtml(displayEntry.ideas || '')}</textarea>
+                      </div>
                       <div data-kw-strip-for="ans-idea-${q.id}" class="mt-1.5 flex-wrap items-center gap-1 ${renderMatchedKeywordChipsHtml(displayEntry.ideas || '') ? 'flex' : 'hidden'}">${renderMatchedKeywordChipsHtml(displayEntry.ideas || '')}</div>
                     </div>
                   </div>
@@ -4814,6 +4917,15 @@
       }).join('');
 
       // Attach draft auto-backup listeners to all textareas
+      container.querySelectorAll('textarea.kw-ta-input').forEach(ta => {
+        ta.addEventListener('scroll', () => {
+          const backdrop = document.querySelector(`[data-kw-backdrop-for="${ta.id}"]`);
+          if (backdrop) {
+            backdrop.scrollTop = ta.scrollTop;
+            backdrop.scrollLeft = ta.scrollLeft;
+          }
+        });
+      });
       container.querySelectorAll('textarea[data-draft-qid]').forEach(ta => {
         autoResizeTextarea(ta);
         ta.addEventListener('input', () => {
@@ -6428,17 +6540,17 @@ loadLocalState();
                         ` : ''}
                         ${opts.keywords ? `
                           <div class="print-card-body" style="color:#4c1d95;background:#f5f3ff;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
-                            <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? escapeHtml(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
+                            <strong>[키워드${sharedKw && !entry.keywords?.trim() ? ` · ${escapeHtml(yearKwOwner)} 공유` : ''}]</strong> ${finalKw ? linkDictionaryKeywords(finalKw) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.answer ? `
                           <div class="print-card-body" style="color:#0f172a;white-space:pre-line;">
-                            <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? escapeHtml(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                            <strong style="color:#1e293b;">[내 답변]</strong> ${(entry.myAnswer && entry.myAnswer.trim()) ? linkDictionaryKeywords(entry.myAnswer.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.ideas ? `
                           <div class="print-card-body" style="color:#065f46;background:#ecfdf5;padding:${meta.boxPad};border-radius:5px;white-space:pre-line;">
-                            <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? escapeHtml(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
+                            <strong>[아이디어·포인트]</strong> ${(entry.ideas && entry.ideas.trim()) ? linkDictionaryKeywords(entry.ideas.trim()) : '<span style="color:#94a3b8;">미작성</span>'}
                           </div>
                         ` : ''}
                         ${opts.discussion && (saved.discussion?.trim() || comments.length > 0) ? `
