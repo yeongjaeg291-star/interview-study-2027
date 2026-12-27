@@ -383,8 +383,27 @@
       background-color: #161c28 !important;
     }
     html[data-theme="dark"] .kw-ta-backdrop mark.kw-ta-mark {
-      background: rgba(250, 204, 21, 0.32);
+      background: rgba(250, 204, 21, 0.24);
       box-shadow: inset 0 -1.5px 0 #facc15;
+    }
+    html[data-theme="dark"] .kw-chip-label {
+      color: #fcd34d !important;
+    }
+    html[data-theme="dark"] .kw-chip-label svg {
+      color: #facc15 !important;
+    }
+    html[data-theme="dark"] .kw-chip-btn {
+      background-color: rgba(250, 204, 21, 0.16) !important;
+      border-color: rgba(250, 204, 21, 0.45) !important;
+      color: #fef08a !important;
+    }
+    html[data-theme="dark"] .kw-chip-btn:hover {
+      background-color: rgba(250, 204, 21, 0.28) !important;
+      border-color: rgba(250, 204, 21, 0.72) !important;
+      color: #fef9c3 !important;
+    }
+    html[data-theme="dark"] .kw-chip-btn .kw-chip-hint {
+      color: #fcd34d !important;
     }
     html[data-theme="dark"] textarea.kw-ta-input {
       caret-color: #f1f5f9;
@@ -3284,7 +3303,7 @@
       const found = findMatchedKeywordsInText(rawText);
       if (found.length === 0) return '';
       return `
-        <span class="text-[11px] font-bold text-amber-800 inline-flex items-center gap-1 mr-0.5">
+        <span class="kw-chip-label text-[11px] font-bold text-amber-800 inline-flex items-center gap-1 mr-0.5">
           <i data-lucide="highlighter" class="w-3 h-3 text-amber-600"></i>
           <span>사전 연결:</span>
         </span>
@@ -3295,7 +3314,7 @@
           return `
             <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-yellow-100 hover:bg-yellow-200 text-amber-950 border border-amber-300 transition" title="본문 '${escapeHtml(matchedText)}' → ${escapeHtml(kw.term)} 뜻 바로 보기">
               <span>${escapeHtml(kw.term)}</span>
-              ${showMatchedHint ? `<span class="text-[10px] font-semibold text-amber-700">(${escapeHtml(matchedText)})</span>` : ''}
+              ${showMatchedHint ? `<span class="kw-chip-hint text-[10px] font-semibold text-amber-700">(${escapeHtml(matchedText)})</span>` : ''}
             </button>
           `;
         }).join('')}
