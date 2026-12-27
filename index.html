@@ -2327,10 +2327,24 @@
       return normalized;
     }
 
-    function getCommentsForQuestion(qid, targetTeacher) {
+    const FEEDBACK_COMMENT_PREFIX = 'fb_';
+
+    function isSplitDiscussionYear(year) {
+      return Number(year) <= 2022;
+    }
+
+    function isFeedbackComment(c) {
+      return Boolean(c && typeof c.id === 'string' && c.id.startsWith(FEEDBACK_COMMENT_PREFIX));
+    }
+
+    function getCommentsForQuestion(qid, targetTeacher, kind = 'all') {
       const list = state.discussionComments[qid] || [];
-      if (!targetTeacher) return list;
-      return list.filter(c => !c.targetTeacher || c.targetTeacher === targetTeacher);
+      return list.filter(c => {
+        if (targetTeacher && c.targetTeacher && c.targetTeacher !== targetTeacher) return false;
+        if (kind === 'feedback') return isFeedbackComment(c);
+        if (kind === 'discussion') return !isFeedbackComment(c);
+        return true;
+      });
     }
 
     function getTeacherBadgeClass(teacherId) {
@@ -2352,9 +2366,13 @@
           }
         });
       }
+      const qObj = QUESTIONS.find(x => x.id === qid);
+      const splitMode = Boolean(qObj && isSplitDiscussionYear(qObj.year));
       const comments = state.discussionComments[qid] || [];
       comments.forEach(c => {
-        if (c && c.targetTeacher) targetSet.add(c.targetTeacher);
+        if (!c || !c.targetTeacher) return;
+        if (splitMode && isFeedbackComment(c)) return;
+        targetSet.add(c.targetTeacher);
       });
       // Sort in TEACHERS order first, then any extra ids
       const ordered = [];
@@ -3271,7 +3289,11 @@
         rec && rec.byTeacher &&
         Object.values(rec.byTeacher).some(entry => Boolean(entry && entry.discussion && entry.discussion.trim()))
       );
-      const hasComments = Boolean((state.discussionComments[qid] || []).length > 0);
+      const qObj = QUESTIONS.find(x => x.id === qid);
+      const splitMode = Boolean(qObj && isSplitDiscussionYear(qObj.year));
+      const comments = state.discussionComments[qid] || [];
+      const discComments = splitMode ? comments.filter(c => !isFeedbackComment(c)) : comments;
+      const hasComments = Boolean(discComments.length > 0);
       return hasLegacy || hasComments;
     }
 
@@ -3437,19 +3459,22 @@
       showToast(`${teacherId} 답변 형식 연습이 저장·공유되었습니다.`);
     }
 
-    function saveDiscussionComment(qid, targetTeacher, author, content, existingId) {
+    function saveDiscussionComment(qid, targetTeacher, author, content, existingId, kind = 'discussion') {
+      const isFb = existingId ? existingId.startsWith(FEEDBACK_COMMENT_PREFIX) : (kind === 'feedback');
+      const label = isFb ? '피드백' : '질문·논의';
       const trimmed = (content || '').trim();
       if (!author) {
-        showToast('먼저 질문·논의 작성자(선생님)를 선택해 주세요.');
+        showToast(`먼저 ${label} 작성자(선생님)를 선택해 주세요.`);
         return false;
       }
       if (!trimmed) {
-        showToast('질문이나 논의 내용을 입력해 주세요.');
+        showToast(isFb ? '좋은 점이나 아쉬운 점(피드백) 내용을 입력해 주세요.' : '질문이나 논의 내용을 입력해 주세요.');
         return false;
       }
       syncState.lastLocalMutationAt = Date.now();
       const updatedAt = new Date().toISOString();
-      const id = existingId || (`c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+      const prefix = isFb ? FEEDBACK_COMMENT_PREFIX : 'c_';
+      const id = existingId || (`${prefix}${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
       if (!state.discussionComments[qid]) state.discussionComments[qid] = [];
       const list = state.discussionComments[qid];
       const idx = list.findIndex(c => c.id === id);
@@ -3474,12 +3499,13 @@
       });
       renderQuickWing();
       renderQuestions();
-      showToast(existingId ? '질문·논의 내용이 수정되었습니다.' : `${author}의 질문·논의가 등록되었습니다.`);
+      showToast(existingId ? `${label} 내용이 수정되었습니다.` : `${author}의 ${label}가 등록되었습니다.`);
       return true;
     }
 
     function deleteDiscussionComment(qid, commentId) {
       if (!state.discussionComments[qid]) return;
+      const isFb = typeof commentId === 'string' && commentId.startsWith(FEEDBACK_COMMENT_PREFIX);
       syncState.lastLocalMutationAt = Date.now();
       state.discussionComments[qid] = state.discussionComments[qid].filter(c => c.id !== commentId);
       if (state.discussionComments[qid].length === 0) {
@@ -3495,7 +3521,7 @@
       });
       renderQuickWing();
       renderQuestions();
-      showToast('질문·논의가 삭제되었습니다.');
+      showToast(isFb ? '피드백이 삭제되었습니다.' : '질문·논의가 삭제되었습니다.');
     }
 
     function selectWriterInShared(qid, teacherId) {
@@ -3882,12 +3908,16 @@
                 ${(() => {
                   const cs = getCommentsForQuestion(qid, teacher.id);
                   if (cs.length === 0) return '';
-                  return `<div class="mt-1 space-y-1">${cs.map(c => `
-                    <div class="p-2 rounded-md bg-amber-50/80 border border-amber-200/70">
+                  return `<div class="mt-1 space-y-1">${cs.map(c => {
+                    const isFb = isFeedbackComment(c);
+                    return `
+                    <div class="p-2 rounded-md ${isFb ? 'bg-sky-50/80 border border-sky-200/70' : 'bg-amber-50/80 border border-amber-200/70'}">
+                      ${isFb ? '<span class="inline-block px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold mr-1">피드백</span>' : ''}
                       <span class="inline-block px-1.5 py-0.5 rounded border text-[10px] font-bold mr-1 ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
-                      <span class="text-amber-950 whitespace-pre-line">${linkDictionaryKeywords(c.content)}</span>
+                      <span class="${isFb ? 'text-sky-950' : 'text-amber-950'} whitespace-pre-line">${linkDictionaryKeywords(c.content)}</span>
                     </div>
-                  `).join('')}</div>`;
+                  `;
+                  }).join('')}</div>`;
                 })()}
               </div>
             `).join('')}
@@ -4537,91 +4567,223 @@
                     </div>
                   </div>
 
-                  <!-- 4. 질문 / 논의사항 (작성자 선택형 댓글 통일 · 기존 H열 메모 보존) -->
-                  <div class="rounded-xl border border-amber-200 bg-amber-50/35 p-3.5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex items-center gap-1.5 text-[13px] font-bold text-amber-900">
-                        <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600"></i>
-                        <span>4. 질문 / 논의사항</span>
-                        <span class="text-[11px] font-semibold text-amber-700">(${activeWriter} 답변 대상)</span>
-                      </div>
-                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">댓글 ${getCommentsForQuestion(q.id, activeWriter).length}건</span>
-                    </div>
-
-                    ${savedEntry.discussion && savedEntry.discussion.trim() ? `
-                      <div class="p-2.5 rounded-lg bg-white/90 border border-amber-200/80 text-xs space-y-1">
-                        <div class="font-bold text-amber-800">기존 질문/논의 메모 (보존됨)</div>
-                        <div class="text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(savedEntry.discussion)}</div>
-                      </div>
-                    ` : ''}
-
-                    <div class="space-y-2">
-                      ${(() => {
-                        const qComments = getCommentsForQuestion(q.id, activeWriter);
-                        if (qComments.length === 0) {
-                          return `<div class="text-xs text-slate-500 py-1">아직 등록된 질문이나 논의사항이 없습니다. 아래에서 작성자를 선택해 남겨 보세요.</div>`;
-                        }
-                        return qComments.map(c => {
-                          const isEditing = state.editingCommentId === c.id;
-                          return isEditing ? `
-                            <div class="p-2.5 rounded-lg bg-white border border-amber-300 space-y-2">
-                              <div class="flex items-center gap-2 text-xs">
-                                <span class="px-2 py-0.5 rounded-md border font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
-                                <span class="text-amber-700 font-semibold">댓글 수정 중</span>
+                  ${(() => {
+                    const splitMode = isSplitDiscussionYear(q.year);
+                    const renderCommentItems = (list, tone) => {
+                      const isSky = tone === 'sky';
+                      const borderEdit = isSky ? 'border-sky-300' : 'border-amber-300';
+                      const labelEdit = isSky ? 'text-sky-700' : 'text-amber-700';
+                      const taEdit = isSky ? 'bg-sky-50/30 border-sky-200 focus:ring-sky-500' : 'bg-amber-50/30 border-amber-200 focus:ring-amber-500';
+                      const btnEditSave = isSky ? 'bg-sky-600 hover:bg-sky-700' : 'bg-amber-600 hover:bg-amber-700';
+                      const borderCard = isSky ? 'border-sky-200/80' : 'border-amber-200/80';
+                      const hoverEdit = isSky ? 'hover:text-sky-800 hover:bg-sky-50' : 'hover:text-amber-800 hover:bg-amber-50';
+                      return list.map(c => {
+                        const isEditing = state.editingCommentId === c.id;
+                        return isEditing ? `
+                          <div class="p-2.5 rounded-lg bg-white border ${borderEdit} space-y-2">
+                            <div class="flex items-center gap-2 text-xs">
+                              <span class="px-2 py-0.5 rounded-md border font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
+                              <span class="${labelEdit} font-semibold">수정 중</span>
+                            </div>
+                            <textarea id="edit-disc-text-${c.id}" rows="2" class="w-full p-2.5 text-sm text-slate-900 ${taEdit} border rounded-lg focus:outline-none focus:ring-2 resize-y">${escapeHtml(c.content)}</textarea>
+                            <div class="flex items-center justify-end gap-1.5">
+                              <button type="button" data-cancel-edit-comment class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">취소</button>
+                              <button type="button" data-save-edit-comment="${c.id}" data-qid="${q.id}" data-target="${activeWriter}" data-author="${escapeHtml(c.author)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${btnEditSave} text-white transition">수정 저장</button>
+                            </div>
+                          </div>
+                        ` : `
+                          <div class="p-2.5 rounded-lg bg-white border ${borderCard} space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
+                                ${c.updatedAt ? `<span class="text-[11px] text-slate-400">${formatDateShort(c.updatedAt)}</span>` : ''}
                               </div>
-                              <textarea id="edit-disc-text-${c.id}" rows="2" class="w-full p-2.5 text-sm text-slate-900 bg-amber-50/30 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y">${escapeHtml(c.content)}</textarea>
-                              <div class="flex items-center justify-end gap-1.5">
-                                <button type="button" data-cancel-edit-comment class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">취소</button>
-                                <button type="button" data-save-edit-comment="${c.id}" data-qid="${q.id}" data-target="${activeWriter}" data-author="${escapeHtml(c.author)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition">수정 저장</button>
+                              <div class="flex items-center gap-1">
+                                <button type="button" data-edit-comment="${c.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 ${hoverEdit} transition">수정</button>
+                                <button type="button" data-delete-comment="${c.id}" data-qid="${q.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">삭제</button>
                               </div>
                             </div>
-                          ` : `
-                            <div class="p-2.5 rounded-lg bg-white border border-amber-200/80 space-y-1">
-                              <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${getTeacherBadgeClass(c.author)}">${escapeHtml(c.author)}</span>
-                                  ${c.updatedAt ? `<span class="text-[11px] text-slate-400">${formatDateShort(c.updatedAt)}</span>` : ''}
-                                </div>
-                                <div class="flex items-center gap-1">
-                                  <button type="button" data-edit-comment="${c.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-amber-800 hover:bg-amber-50 transition">수정</button>
-                                  <button type="button" data-delete-comment="${c.id}" data-qid="${q.id}" class="px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition">삭제</button>
-                                </div>
-                              </div>
-                              <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(c.content)}</div>
-                            </div>
-                          `;
-                        }).join('');
-                      })()}
-                    </div>
+                            <div class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(c.content)}</div>
+                          </div>
+                        `;
+                      }).join('');
+                    };
 
-                    <div class="pt-2 border-t border-amber-200/70 space-y-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <label for="comment-author-${q.id}" class="text-xs font-bold text-amber-900">작성자</label>
-                        <select id="comment-author-${q.id}" data-comment-author-select class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
-                          <option value="">선생님 선택...</option>
-                          ${TEACHERS.map(t => `<option value="${t.id}" ${(state.commentAuthor || (getActiveTeacherObj()?.id || '')) === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
-                        </select>
-                        <span class="text-[11px] text-amber-700">선택한 이름은 브라우저에 자동 기억됩니다.</span>
+                    const authorOptionsHtml = TEACHERS.map(t => `<option value="${t.id}" ${(state.commentAuthor || (getActiveTeacherObj()?.id || '')) === t.id ? 'selected' : ''}>${t.name}</option>`).join('');
+
+                    if (!splitMode) {
+                      const qComments = getCommentsForQuestion(q.id, activeWriter);
+                      return `
+                        <!-- 4. 질문 / 논의사항 (2023~2026 기존 단일 체계 유지) -->
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/35 p-3.5 space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 text-[13px] font-bold text-amber-900">
+                              <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600"></i>
+                              <span>4. 질문 / 논의사항</span>
+                              <span class="text-[11px] font-semibold text-amber-700">(${activeWriter} 답변 대상)</span>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">댓글 ${qComments.length}건</span>
+                          </div>
+
+                          ${savedEntry.discussion && savedEntry.discussion.trim() ? `
+                            <div class="p-2.5 rounded-lg bg-white/90 border border-amber-200/80 text-xs space-y-1">
+                              <div class="font-bold text-amber-800">기존 질문/논의 메모 (보존됨)</div>
+                              <div class="text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(savedEntry.discussion)}</div>
+                            </div>
+                          ` : ''}
+
+                          <div class="space-y-2">
+                            ${qComments.length === 0
+                              ? `<div class="text-xs text-slate-500 py-1">아직 등록된 질문이나 논의사항이 없습니다. 아래에서 작성자를 선택해 남겨 보세요.</div>`
+                              : renderCommentItems(qComments, 'amber')}
+                          </div>
+
+                          <div class="pt-2 border-t border-amber-200/70 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <label for="comment-author-${q.id}" class="text-xs font-bold text-amber-900">작성자</label>
+                              <select id="comment-author-${q.id}" data-comment-author-select class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="">선생님 선택...</option>
+                                ${authorOptionsHtml}
+                              </select>
+                              <span class="text-[11px] text-amber-700">선택한 이름은 브라우저에 자동 기억됩니다.</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                              <textarea
+                                id="comment-input-${q.id}"
+                                rows="2"
+                                placeholder="${activeWriter} 답변에 대한 질문이나 논의사항을 적어 등록하세요..."
+                                class="flex-1 p-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed resize-y"
+                              ></textarea>
+                              <button
+                                type="button"
+                                data-add-comment="${q.id}"
+                                data-comment-kind="discussion"
+                                data-target="${activeWriter}"
+                                class="sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition shrink-0"
+                              >
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                <span>등록</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }
+
+                    // 2019~2022 분리 체계: 4-1 피드백(좋은 점·아쉬운 점) / 4-2 질문·논의사항(모아보기 연동)
+                    const fbComments = getCommentsForQuestion(q.id, activeWriter, 'feedback');
+                    const discComments = getCommentsForQuestion(q.id, activeWriter, 'discussion');
+                    return `
+                      <div class="space-y-3">
+                        <!-- 4-1. 좋은 점 · 아쉬운 점 (피드백) -->
+                        <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-3.5 space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 text-[13px] font-bold text-sky-900">
+                              <i data-lucide="thumbs-up" class="w-4 h-4 text-sky-600"></i>
+                              <span>4-1. 좋은 점 · 아쉬운 점 (피드백)</span>
+                              <span class="text-[11px] font-semibold text-sky-700">(${activeWriter} 답변 대상)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/80 text-sky-700 border border-sky-200">모아보기 제외</span>
+                              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200">피드백 ${fbComments.length}건</span>
+                            </div>
+                          </div>
+
+                          <div class="space-y-2">
+                            ${fbComments.length === 0
+                              ? `<div class="text-xs text-slate-500 py-1">아직 등록된 피드백이 없습니다. 좋았던 점과 아쉬웠던 점을 편하게 남겨 보세요.</div>`
+                              : renderCommentItems(fbComments, 'sky')}
+                          </div>
+
+                          <div class="pt-2 border-t border-sky-200/70 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <label for="comment-author-fb-${q.id}" class="text-xs font-bold text-sky-900">작성자</label>
+                              <select id="comment-author-fb-${q.id}" data-comment-author-select class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="">선생님 선택...</option>
+                                ${authorOptionsHtml}
+                              </select>
+                              <span class="text-[11px] text-sky-700">선택한 이름은 브라우저에 자동 기억됩니다.</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                              <textarea
+                                id="comment-input-fb-${q.id}"
+                                rows="2"
+                                placeholder="${activeWriter} 답변에서 좋은 점과 아쉬운 점(피드백)을 적어 등록하세요..."
+                                class="flex-1 p-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-white border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 leading-relaxed resize-y"
+                              ></textarea>
+                              <button
+                                type="button"
+                                data-add-comment="${q.id}"
+                                data-comment-kind="feedback"
+                                data-target="${activeWriter}"
+                                class="sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition shrink-0"
+                              >
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                <span>피드백 등록</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- 4-2. 질문 · 논의사항 (모아보기 연동) -->
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/35 p-3.5 space-y-3">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 text-[13px] font-bold text-amber-900">
+                              <i data-lucide="message-circle-question" class="w-4 h-4 text-amber-600"></i>
+                              <span>4-2. 질문 · 논의사항</span>
+                              <span class="text-[11px] font-semibold text-amber-700">(${activeWriter} 답변 대상)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/80 text-amber-700 border border-amber-200">모아보기 연동</span>
+                              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200">질문·논의 ${discComments.length}건</span>
+                            </div>
+                          </div>
+
+                          ${savedEntry.discussion && savedEntry.discussion.trim() ? `
+                            <div class="p-2.5 rounded-lg bg-white/90 border border-amber-200/80 text-xs space-y-1">
+                              <div class="font-bold text-amber-800">기존 질문/논의 메모 (보존됨)</div>
+                              <div class="text-slate-800 whitespace-pre-line leading-relaxed">${linkDictionaryKeywords(savedEntry.discussion)}</div>
+                            </div>
+                          ` : ''}
+
+                          <div class="space-y-2">
+                            ${discComments.length === 0
+                              ? `<div class="text-xs text-slate-500 py-1">아직 등록된 질문이나 논의사항이 없습니다. 스터디에서 함께 논의할 질문만 남겨 보세요.</div>`
+                              : renderCommentItems(discComments, 'amber')}
+                          </div>
+
+                          <div class="pt-2 border-t border-amber-200/70 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <label for="comment-author-${q.id}" class="text-xs font-bold text-amber-900">작성자</label>
+                              <select id="comment-author-${q.id}" data-comment-author-select class="px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="">선생님 선택...</option>
+                                ${authorOptionsHtml}
+                              </select>
+                              <span class="text-[11px] text-amber-700">여기에 등록된 글만 [질문·논의 모아보기]에 표시됩니다.</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                              <textarea
+                                id="comment-input-${q.id}"
+                                rows="2"
+                                placeholder="${activeWriter} 답변과 관련해 함께 질문하거나 논의할 사항을 적어 등록하세요..."
+                                class="flex-1 p-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed resize-y"
+                              ></textarea>
+                              <button
+                                type="button"
+                                data-add-comment="${q.id}"
+                                data-comment-kind="discussion"
+                                data-target="${activeWriter}"
+                                class="sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition shrink-0"
+                              >
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                <span>질문·논의 등록</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div class="flex flex-col sm:flex-row gap-2">
-                        <textarea
-                          id="comment-input-${q.id}"
-                          rows="2"
-                          placeholder="${activeWriter} 답변에 대한 질문이나 논의사항을 적어 등록하세요..."
-                          class="flex-1 p-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-white border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed resize-y"
-                        ></textarea>
-                        <button
-                          type="button"
-                          data-add-comment="${q.id}"
-                          data-target="${activeWriter}"
-                          class="sm:self-end inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition shrink-0"
-                        >
-                          <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                          <span>등록</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    `;
+                  })()}
 
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600">
@@ -4788,15 +4950,17 @@
         });
       });
 
-      // Add discussion comment
+      // Add discussion or feedback comment
       container.querySelectorAll('button[data-add-comment]').forEach(btn => {
         btn.addEventListener('click', () => {
           const qid = btn.dataset.addComment;
           const target = btn.dataset.target;
-          const authorEl = document.getElementById(`comment-author-${qid}`);
-          const inputEl = document.getElementById(`comment-input-${qid}`);
+          const kind = btn.dataset.commentKind || 'discussion';
+          const isFb = kind === 'feedback';
+          const authorEl = document.getElementById(isFb ? `comment-author-fb-${qid}` : `comment-author-${qid}`);
+          const inputEl = document.getElementById(isFb ? `comment-input-fb-${qid}` : `comment-input-${qid}`);
           const author = authorEl ? authorEl.value : state.commentAuthor;
-          const ok = saveDiscussionComment(qid, target, author, inputEl ? inputEl.value : '', null);
+          const ok = saveDiscussionComment(qid, target, author, inputEl ? inputEl.value : '', null, kind);
           if (ok && inputEl) inputEl.value = '';
         });
       });
@@ -4825,12 +4989,13 @@
         });
       });
 
-      // Delete discussion comment
+      // Delete discussion or feedback comment
       container.querySelectorAll('button[data-delete-comment]').forEach(btn => {
         btn.addEventListener('click', () => {
           const cid = btn.dataset.deleteComment;
           const qid = btn.dataset.qid;
-          if (confirm('이 질문·논의 댓글을 삭제할까요?')) {
+          const isFb = typeof cid === 'string' && cid.startsWith(FEEDBACK_COMMENT_PREFIX);
+          if (confirm(isFb ? '이 피드백을 삭제할까요?' : '이 질문·논의 댓글을 삭제할까요?')) {
             deleteDiscussionComment(qid, cid);
           }
         });
@@ -6238,7 +6403,9 @@ loadLocalState();
                       ? (rec.byTeacher[yearKwOwner]?.keywords || '')
                       : '';
                     const finalKw = (entry.keywords && entry.keywords.trim()) ? entry.keywords.trim() : sharedKw.trim();
-                    const comments = getCommentsForQuestion(q.id, teacherId);
+                    const comments = isSplitDiscussionYear(q.year)
+                      ? getCommentsForQuestion(q.id, teacherId, 'discussion')
+                      : getCommentsForQuestion(q.id, teacherId);
                     const trackBadge = q.track === '교과'
                       ? 'background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;'
                       : q.track === '비교과'
