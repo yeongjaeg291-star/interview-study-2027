@@ -313,13 +313,13 @@
       color: #422006;
       box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.45);
     }
-    [data-theme="dark"] .kw-inline-link {
-      background: rgba(250, 204, 21, 0.28);
-      border-bottom-color: #facc15;
+    html[data-theme="dark"] .kw-inline-link {
+      background: #3b3112 !important;
+      border-bottom: 1.5px solid #facc15 !important;
       color: #fef08a !important;
     }
-    [data-theme="dark"] .kw-inline-link:hover {
-      background: rgba(250, 204, 21, 0.44);
+    html[data-theme="dark"] .kw-inline-link:hover {
+      background: #524317 !important;
       color: #fef9c3 !important;
     }
     @media print {
@@ -382,28 +382,45 @@
     html[data-theme="dark"] .kw-ta-wrap:focus-within {
       background-color: #161c28 !important;
     }
+    :root,
+    html[data-theme="light"] {
+      --kw-chip-label: #92400e;
+      --kw-chip-icon: #d97706;
+      --kw-chip-bg: #fef9c3;
+      --kw-chip-bg-hover: #fef08a;
+      --kw-chip-border: #f59e0b;
+      --kw-chip-text: #78350f;
+      --kw-chip-hint: #b45309;
+    }
+    html[data-theme="dark"] {
+      --kw-chip-label: #fcd34d;
+      --kw-chip-icon: #facc15;
+      --kw-chip-bg: #2d2612;
+      --kw-chip-bg-hover: #423718;
+      --kw-chip-border: #eab308;
+      --kw-chip-text: #fef08a;
+      --kw-chip-hint: #fde047;
+    }
+    .kw-chip-label {
+      color: var(--kw-chip-label) !important;
+    }
+    .kw-chip-label svg {
+      color: var(--kw-chip-icon) !important;
+    }
+    .kw-chip-btn {
+      background-color: var(--kw-chip-bg) !important;
+      border: 1px solid var(--kw-chip-border) !important;
+      color: var(--kw-chip-text) !important;
+    }
+    .kw-chip-btn:hover {
+      background-color: var(--kw-chip-bg-hover) !important;
+    }
+    .kw-chip-btn .kw-chip-hint {
+      color: var(--kw-chip-hint) !important;
+    }
     html[data-theme="dark"] .kw-ta-backdrop mark.kw-ta-mark {
-      background: rgba(250, 204, 21, 0.24);
-      box-shadow: inset 0 -1.5px 0 #facc15;
-    }
-    html[data-theme="dark"] .kw-chip-label {
-      color: #fcd34d !important;
-    }
-    html[data-theme="dark"] .kw-chip-label svg {
-      color: #facc15 !important;
-    }
-    html[data-theme="dark"] .kw-chip-btn {
-      background-color: rgba(250, 204, 21, 0.16) !important;
-      border-color: rgba(250, 204, 21, 0.45) !important;
-      color: #fef08a !important;
-    }
-    html[data-theme="dark"] .kw-chip-btn:hover {
-      background-color: rgba(250, 204, 21, 0.28) !important;
-      border-color: rgba(250, 204, 21, 0.72) !important;
-      color: #fef9c3 !important;
-    }
-    html[data-theme="dark"] .kw-chip-btn .kw-chip-hint {
-      color: #fcd34d !important;
+      background: #3b3112 !important;
+      box-shadow: inset 0 -2px 0 #facc15 !important;
     }
     html[data-theme="dark"] textarea.kw-ta-input {
       caret-color: #f1f5f9;
@@ -3303,8 +3320,8 @@
       const found = findMatchedKeywordsInText(rawText);
       if (found.length === 0) return '';
       return `
-        <span class="kw-chip-label text-[11px] font-bold text-amber-800 inline-flex items-center gap-1 mr-0.5">
-          <i data-lucide="highlighter" class="w-3 h-3 text-amber-600"></i>
+        <span class="kw-chip-label text-[11px] font-bold inline-flex items-center gap-1 mr-0.5">
+          <i data-lucide="highlighter" class="w-3 h-3"></i>
           <span>사전 연결:</span>
         </span>
         ${found.map(({ kw, matchedText }) => {
@@ -3312,9 +3329,9 @@
           const normMatch = (matchedText || '').replace(/[\s·\-\/]+/g, '').toLowerCase();
           const showMatchedHint = matchedText && normMatch !== normTerm && matchedText.length <= 16;
           return `
-            <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-yellow-100 hover:bg-yellow-200 text-amber-950 border border-amber-300 transition" title="본문 '${escapeHtml(matchedText)}' → ${escapeHtml(kw.term)} 뜻 바로 보기">
+            <button type="button" data-kw-popup="${escapeHtml(kw.id)}" class="kw-chip-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold transition" title="본문 '${escapeHtml(matchedText)}' → ${escapeHtml(kw.term)} 뜻 바로 보기">
               <span>${escapeHtml(kw.term)}</span>
-              ${showMatchedHint ? `<span class="kw-chip-hint text-[10px] font-semibold text-amber-700">(${escapeHtml(matchedText)})</span>` : ''}
+              ${showMatchedHint ? `<span class="kw-chip-hint text-[10px] font-semibold">(${escapeHtml(matchedText)})</span>` : ''}
             </button>
           `;
         }).join('')}
